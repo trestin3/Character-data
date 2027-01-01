@@ -742,11 +742,11 @@ function attackRoll(o){
   return {used:nat, both:pick.both, mode:mode, bonus:bonus, exhaustion:exh, total:total, ac:ac, outcome:outcome, crit: nat === 20};
 }
 
-/* Damage. critMode 'double' doubles the entered dice total; 'extra' adds a separately entered extra-dice roll. Modifiers are never doubled. */
+/* Damage. A critical hit doubles the dice total once; modifiers and flat bonuses are added afterward. */
 function damageTotal(o){
   var dice = Number(o.dice) || 0;
   var critDice = 0;
-  if (o.crit){ critDice = (o.critMode === "extra") ? (Number(o.extra) || 0) : dice; }
+  if (o.crit){ critDice = dice; }
   var mod = o.addMod === false ? 0 : (Number(o.mod) || 0);
   var magic = Number(o.magic) || 0;
   var other = Number(o.other) || 0;
@@ -2308,6 +2308,19 @@ function diceCollect(key, list, fallback){
   diceError(g, err);
   return errors.length ? {ok:false, error:err, manual:true} : {ok:true, values:values, manual:true};
 }
+function critBaseText(list, values, bonus){
+  var dice=list.map(function(d,i){
+    if(i===0)return (d.sign<0?"−":"")+values[i];
+    return (d.sign<0?"−":"+")+values[i];
+  }).join("");
+  var doubled=diceSignedSum(list,values)*2;
+  var text="Crit: ("+(dice || "0")+")×2 = "+doubled;
+  if(bonus)text+=(bonus<0?" − ":" + ")+Math.abs(bonus);
+  return text;
+}
+function critHelpHTML(){
+  return '<p class="note crit-help noprint"><strong>Critical hits:</strong> a natural 20 is an automatic critical hit. Roll or enter the normal dice once. The order is: double the dice total, then add ability modifiers, weapon bonuses, per-row bonuses, and any ability or feature damage bonuses (these are not doubled by the critical hit), then apply Half or Double to the whole result, such as half damage on a successful save. Half rounds down.</p>';
+}
 function diceD20Specs(mode){
   var a = [{sides:20, id:"d20-1", label:"d20", attrs:'data-d20-index="1"'}];
   if (mode !== "normal") a.push({sides:20, id:"d20-2", label:"Second d20", attrs:'data-d20-index="2"'});
@@ -2377,7 +2390,7 @@ function dicePreferenceHTML(){
   var v = P().diceMode || "";
   return '<div class="dice-pref noprint"><label class="f">Default dice mode for this character<select data-dice-pref>' +
     opt("", "Usual mode for each section", v) + opt("digital","Roll digitally",v) + opt("manual","Enter my roll",v) +
-    "</select></label></div>";
+    "</select></label>"+critHelpHTML()+"</div>";
 }
 
 /* ===================== roll log ===================== */
@@ -2399,7 +2412,7 @@ function renderLog(){
   var el = $("#rollLog"); if (!el) return;
   var p = P();
   var visibleLog = p.log.filter(function(l){ if (bondxAccessible()) return true; return !(l.bondx || l.kind === "{{W:u}} age roll" || l.kind === "{{W:u}} breath"); });
-  el.innerHTML = visibleLog.length ? visibleLog.map(function(l){ return '<div><span class="muted">' + esc(l.t) + '</span> <strong class="dmg-plain">' + esc(l.kind) + '</strong>' + (l.entered ? ' <span class="pill entered-tag">entered</span>' : '') + ' · ' + l.text + (l.crit && !/CRIT|Critical hit/.test(String(l.text)) ? ' <span class="crit">Critical hit</span>' : '') + '</div>'; }).join('') : '<div class="muted">No rolls yet.</div>';
+  el.innerHTML = visibleLog.length ? visibleLog.map(function(l){ return '<div><span class="muted">' + esc(l.t) + '</span> <strong class="dmg-plain">' + esc(l.kind) + '</strong>' + (l.entered ? ' <span class="pill entered-tag">entered</span>' : '') + ' · ' + l.text + (l.crit && !/CRIT|Critical hit|\bCrit:/.test(String(l.text)) ? ' <span class="crit">Critical hit</span>' : '') + '</div>'; }).join('') : '<div class="muted">No rolls yet.</div>';
 }
 
 /* ===================== saves & skills ===================== */
@@ -2602,11 +2615,6 @@ function attackCrit(at){
 }
 function attackDamageSpecs(at){
   var p = diceSpecs(at.damage, "dmg");
-  if (!p.ok) return p;
-  if (attackCrit(at)){
-    var extra = diceSpecs(at.damage, "crit", true);
-    p.list = p.list.concat(extra.list);
-  }
   return p;
 }
 
@@ -2615,6 +2623,7 @@ function renderAttacks(){
   var h = '<div class="card"><h2>Weapon Attacks</h2><div class="row noprint"><label class="f">Add SRD weapon<select id="wpick">' + opt("","— choose —","") +
     ["simple","martial"].map(function(cat){ return '<optgroup label="' + cat + '">' + C.WEAPONS.filter(function(w){ return w.category === cat; }).map(function(w){ return opt(w.name, w.name + " · " + w.damage + " " + w.dtype, ""); }).join("") + "</optgroup>"; }).join("") +
     '</select></label><button id="wadd">Add weapon</button><button id="wcustom">Add custom attack</button></div>';
+  h += critHelpHTML();
   if (!p.attacks.length) h += '<p class="muted">No attacks yet. Add a weapon above.</p>';
   p.attacks.forEach(function(at){
     var st = attackStats(at);
@@ -2712,18 +2721,20 @@ function renderAttacks(){
         if (t.type === "stat") fixed += t.sign * (Number(abilityDiceStats()[t.stat]) || 0);
         else if (t.type !== "dice") fixed += t.sign * t.value;
       });
-      var n = normal.list.length;
-      var baseVals = got.values.slice(0,n), extraVals = got.values.slice(n);
+      var baseVals = got.values.slice(0,normal.list.length);
       var baseSum = diceSignedSum(normal.list, baseVals);
-      var extraSum = diceSignedSum(all.list.slice(n), extraVals);
-      var res = C.damageTotal({dice:baseSum, crit:crit, critMode:"extra", extra:extraSum, mod:st.mod, magic:at.magic, other:num($("[data-aother]", box).value) + fixed});
+      var res = C.damageTotal({dice:baseSum, crit:crit, critMode:"double", mod:st.mod, magic:at.magic, other:num($("[data-aother]", box).value) + fixed});
       var html = "Dice " + (baseVals.length ? "[" + baseVals.join(", ") + "] " : "") + baseSum +
-        (crit ? " + extra crit dice " + (extraVals.length ? "[" + extraVals.join(", ") + "] " : "") + extraSum : "") +
         " + " + ABL_NAME[st.abl].slice(0,3) + " " + C.fmt(st.mod) +
         (fixed ? " + " + C.fmt(fixed) : "") +
         (res.magic ? " + magic " + C.fmt(res.magic) : "") +
         (num($("[data-aother]", box).value) ? " + other " + C.fmt(num($("[data-aother]", box).value)) : "") +
         " = <strong>" + res.total + "</strong> " + esc(at.dtype) + (crit ? ' <span class="crit">CRIT</span>' : "");
+      if(crit){
+        var flat=res.mod+res.magic+res.other;
+        html='<span class="crit">'+esc(critBaseText(normal.list,baseVals,flat))+'</span>'+(flat||res.total!==baseSum*2?' = <strong>'+res.total+'</strong>':'')+' '+esc(at.dtype);
+        if(flat)html+=' <span class="muted small">('+ABL_NAME[st.abl].slice(0,3)+" "+C.fmt(res.mod)+(fixed?" + damage dice bonus "+C.fmt(fixed):"")+(res.magic?" + magic "+C.fmt(res.magic):"")+(num($("[data-aother]",box).value)?" + other "+C.fmt(num($("[data-aother]",box).value)):"")+')</span>';
+      }
       $("[data-adout]", box).innerHTML = html;
       diceUI().misc.set("dmgout:"+at.id, html);
       withRollLog({manual:got.manual, crit:crit}, function(){ logRoll(at.name + " damage", html); });
@@ -2842,7 +2853,7 @@ function renderClass(){
     var passed = currentTrials().indexOf(t) >= 0;
     h += '<label class="row small" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px"><input type="checkbox" data-trial="' + t + '"' + (passed ? " checked" : "") + "> Level " + t + " Trial" + (level() < t ? ' <span class="muted">(ahead)</span>' : "") + "</label>";
   });
-  h += "</div>" + otherElementTrialsHTML() + '<h3 style="margin-top:12px">Features</h3><label class="row small noprint"><input type="checkbox" id="showLocked"' + (UI.showLocked ? " checked" : "") + "> Show features above current level</label>";
+  h += "</div>" + otherElementTrialsHTML() + '<h3 style="margin-top:12px">Features</h3>' + critHelpHTML() + '<label class="row small noprint"><input type="checkbox" id="showLocked"' + (UI.showLocked ? " checked" : "") + "> Show features above current level</label>";
   var diceRows = [];
   cls.features.forEach(function(f, fi){
     var fid = "cls:" + cls.element + ":" + cls.id + ":" + fi;
@@ -2936,9 +2947,7 @@ function abilityDicePlan(id, rowText, exprOverride){
   }
   var normal = base.list.concat(weapon.list);
   var crit = !!diceUI().crit.get("ability:"+id) && abilityDiceCanCrit(rowText, expr);
-  var extra = [];
-  if (crit) extra = normal.map(function(d,i){ return {sides:d.sides, sign:d.sign, id:"crit:"+i+":"+d.sides, extra:true}; });
-  return {ok:true, list:normal.concat(extra), normalCount:normal.length, crit:crit, c:c, w:w, expr:expr};
+  return {ok:true, list:normal, normalCount:normal.length, crit:crit, c:c, w:w, expr:expr};
 }
 function abilityHitBonus(id, rowText){
   var c = abilityDiceCurrent(id, rowText);
@@ -3014,9 +3023,10 @@ function abilityDiceResultHTML(id){
 }
 function abilityDiceText(r, mode){
   var t = r.base;
+  var duplicates = r.crit && /^Crit: .*×2 = (-?\d+)$/.test(t) && Number(RegExp.$1) === r.total;
   if (mode === "half") return t + " → half " + Math.floor(r.total / 2);
   if (mode === "double") return t + " → double " + (r.total * 2);
-  return t + " = " + r.total;
+  return duplicates ? t : t + " = " + r.total;
 }
 function abilityDiceLabel(id){
   var el = document.querySelector('[data-drow="' + CSS.escape(id) + '"]');
@@ -3157,17 +3167,16 @@ function bindAbilityDice(root, rows){
     if (!res.ok){ if (err) err.textContent = res.error; return; }
     if (err) err.textContent = "";
     var base = res.text.replace(/ = -?\d+$/, "");
-    var extraList=plan.list.slice(plan.normalCount), extraVals=got.values.slice(plan.normalCount);
     if(plan.crit){
-      var extra=diceSignedSum(extraList,extraVals);
-      res.total += extra;
-      base += " + critical [" + extraVals.join(",") + "] " + extra;
+      var rolledDice=diceSignedSum(plan.list,got.values);
+      base=critBaseText(plan.list,got.values,res.total-rolledDice);
+      res.total += rolledDice;
     }
     ABILITY_DICE_RESULTS[id] = {label: row.label, base: base, total: res.total, mode: "normal", damageType: abilityDamageType(row.text), manual:got.manual, crit:plan.crit};
     var out = document.querySelector('[data-dout="' + CSS.escape(id) + '"]');
     if (out){ out.innerHTML = abilityDiceResultHTML(id); bindAbilityDiceModes(out); }
     withRollLog({manual:got.manual,crit:plan.crit},function(){
-      logRoll(row.label, (plan.crit ? '<span class="crit">Critical hit</span> · ' : '') + esc(abilityDiceText(ABILITY_DICE_RESULTS[id], "normal")) + (ABILITY_DICE_RESULTS[id].damageType ? " " + esc(ABILITY_DICE_RESULTS[id].damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+      logRoll(row.label, esc(abilityDiceText(ABILITY_DICE_RESULTS[id], "normal")) + (ABILITY_DICE_RESULTS[id].damageType ? " " + esc(ABILITY_DICE_RESULTS[id].damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
     });
   }); });
   bindAbilityDiceModes(root);
@@ -3201,7 +3210,7 @@ function bindAbilityDiceModes(root){
     var out = document.querySelector('[data-dout="' + CSS.escape(id) + '"]');
     if (out){ out.innerHTML = abilityDiceResultHTML(id); bindAbilityDiceModes(out); }
     withRollLog({manual:!!r.manual,crit:!!r.crit},function(){
-      logRoll(r.label, (r.crit ? '<span class="crit">Critical hit</span> · ' : '') + esc(abilityDiceText(r, r.mode)) + (r.damageType ? " " + esc(r.damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+      logRoll(r.label, esc(abilityDiceText(r, r.mode)) + (r.damageType ? " " + esc(r.damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
     });
   }); });
 }
@@ -3347,7 +3356,6 @@ function bondxBreathExpr(){
 function bondxBreathSpecs(){
   var expr=bondxBreathExpr(), p=diceSpecs(expr,"breath");
   if(!p.ok)return p;
-  if(diceUI().crit.get("breath"))p.list=p.list.concat(diceSpecs(expr,"breathcrit",true).list);
   return p;
 }
 function bondxBreathHTML(){
@@ -3356,7 +3364,7 @@ function bondxBreathHTML(){
     rows.map(function(r){return opt(String(r[3]),String(r[1])+" · "+String(r[3]),current);}).join("") +
     '</select></label><label class="row small"><input type="checkbox" id="dgBreathCrit"' + (diceUI().crit.get("breath")?" checked":"") + '> Critical hit</label>' +
     '<button id="dgBreathGo"' + diceActionAttrs("breath","Roll breath damage","Total breath damage") + ">" + diceActionLabel("breath","Roll breath damage","Total breath damage","manual") + '</button><span id="dgBreathOut"></span></div>' +
-    diceGroupHTML("breath","manual",bondxBreathSpecs().list) + "</div>";
+    diceGroupHTML("breath","manual",bondxBreathSpecs().list) + critHelpHTML() + "</div>";
 }
 function renderBondx(){
   var root0 = ensureBondPanel();
@@ -3501,9 +3509,11 @@ function renderBondx(){
     var parsed=C.parseDiceExpr(expr);
     parsed.terms.forEach(function(t){if(t.type==="num")total+=t.sign*t.value;else if(t.type==="stat")total+=t.sign*(Number(abilityDiceStats()[t.stat])||0);});
     var detail=" ["+got.values.join(", ")+"]";
-    $("#dgBreathOut").innerHTML=" Breath damage: <strong>"+total+"</strong> ("+esc(expr)+esc(detail)+")"+(crit?' <span class="crit">CRIT</span>':"");
+    var critDetail=crit?critBaseText(plan.list,got.values,total-diceSignedSum(plan.list,got.values)):"";
+    if(crit)total+=diceSignedSum(plan.list,got.values);
+    $("#dgBreathOut").innerHTML=" Breath damage: <strong>"+total+"</strong> ("+esc(expr)+(crit?" · "+esc(critDetail):esc(detail))+")"+(crit?' <span class="crit">CRIT</span>':"");
     withRollLog({manual:got.manual,crit:crit},function(){
-      logRoll("{{W:u}} breath",esc(expr)+esc(detail)+" = <strong>"+total+"</strong>"+(crit?' <span class="crit">Critical hit</span>':""),true);
+      logRoll("{{W:u}} breath",(crit?esc(critDetail):esc(expr)+esc(detail))+(crit&&/^Crit: .*×2 = (-?\d+)$/.test(critDetail)&&Number(RegExp.$1)===total?"":" = <strong>"+total+"</strong>"),true);
     });
   });
 }
@@ -3689,7 +3699,6 @@ function spellAttackMode(key){
 function spellDamageSpecs(loc,s){
   var info=spellInfo(s), p=diceSpecs(info.expr,"spell");
   if(!p.ok)return p;
-  if(info.parsed.attack && diceUI().crit.get(spellKey(loc,s,"damage")))p.list=p.list.concat(diceSpecs(info.expr,"spellcrit",true).list);
   return p;
 }
 function preparedSpellsHTML(loc){
@@ -3698,6 +3707,7 @@ function preparedSpellsHTML(loc){
   var h='<section class="card prepared-spells noprint" id="prepared-'+loc+'"><h2>Prepared spells</h2>';
   if(!names.length)return h+'<p class="note">No prepared spells yet. Mark a spell as Known, then Prepared, in the spell reference below.</p></section>';
   if(!spellAbl())h+='<p class="note">Choose a spellcasting ability on the Spells tab to apply your spell attack bonus and save DC.</p>';
+  if(loc==="spells")h+=critHelpHTML();
   names.forEach(function(n){
     var s=spellByName(n);if(!s)return;
     var info=spellInfo(s),parsed=info.parsed,u=diceUI();
@@ -3739,7 +3749,8 @@ function spellResultText(loc,s){
   var r=diceUI().misc.get(spellKey(loc,s,"damage")+":out");
   if(!r)return "";
   var mode=spellInfo(s).mode, total=mode==="half"?Math.floor(r.total/2):mode==="double"?r.total*2:r.total;
-  return esc(r.base)+(mode==="normal"?" = "+total:" = "+r.total+" → "+mode+" "+total)+" "+(r.type?damageTypeSpanHTML(r.type)+" damage":esc(r.kind));
+  var same=r.crit&&mode==="normal"&&/^Crit: .*×2 = (-?\d+)$/.test(r.base)&&Number(RegExp.$1)===r.total;
+  return esc(r.base)+(same?"":mode==="normal"?" = "+total:" = "+r.total+" → "+mode+" "+total)+" "+(r.type?damageTypeSpanHTML(r.type)+" damage":esc(r.kind));
 }
 function spellPool(s){
   var g=spellGroup(s.tier);
@@ -3856,13 +3867,15 @@ function bindPreparedSpells(root,loc){
       plan.list.forEach(function(d,i){
         (d.extra?extra:normal).push((i&&d.sign<0?"−":"")+got.values[i]);
       });
-      var total=diceSignedSum(plan.list,got.values)+fixed+info.bonus+info.spellMod;
+      var flat=fixed+info.bonus+info.spellMod;
+      var total=diceSignedSum(plan.list,got.values)*(isCrit?2:1)+flat;
       total=Math.max(0,total);
-      var base=(isCrit?"Critical hit · ":"")+info.expr+" ["+normal.join(", ")+"]";
-      if(isCrit)base+=" + critical ["+extra.join(", ")+"]";
-      if(fixed)base+=" + "+fixed;
-      if(info.spellMod)base+=" + spellcasting "+C.fmt(info.spellMod);
-      if(info.bonus)base+=" + bonus "+C.fmt(info.bonus);
+      var base=isCrit?critBaseText(plan.list,got.values,flat):info.expr+" ["+normal.join(", ")+"]";
+      if(!isCrit){
+        if(fixed)base+=" + "+fixed;
+        if(info.spellMod)base+=" + spellcasting "+C.fmt(info.spellMod);
+        if(info.bonus)base+=" + bonus "+C.fmt(info.bonus);
+      }
       u.misc.set(dk+":out",{base:base,total:total,type:info.parsed.type,kind:info.parsed.kind==="healing"?"healing":info.fallback && info.c.expr===undefined?"effect":"damage",manual:got.manual,crit:isCrit});
       var out=spellResultText(loc,s);
       $(".spell-damage-out",row).innerHTML=out;
