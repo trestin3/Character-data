@@ -541,6 +541,15 @@ html body button.dictation-mic.listening{background:#7f1d1d;border-color:#f87171
  html body .dicerow input[type=checkbox][data-ability-crit],
  html body .prepared-spell input[type=checkbox][data-sp-crit]{width:40px;height:40px;min-width:40px;min-height:40px;flex:none;box-sizing:border-box}
 }
+
+.dictation-note{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--border-bright,var(--border));border-radius:8px;background:var(--bg-elev)}
+.dictation-note>span{flex:1 1 260px}
+#localSpeechPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10001;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid var(--border-bright,var(--border));border-radius:10px;background:var(--bg-elev,#18202d);color:var(--text,#f8fafc);box-shadow:0 8px 30px rgba(0,0,0,.55)}
+#localSpeechPanel[hidden],#localSpeechPanel [hidden]{display:none!important}
+#localSpeechPanel #localSpeechMessage{font-weight:700}
+#localSpeechProgress{width:100%;height:14px}
+#localSpeechPanel button{min-height:40px}
+@media print{#localSpeechPanel,.dictation-note{display:none!important}}
 </style>
 </head>
 <body>
@@ -2076,6 +2085,7 @@ function renderCharacter(){
     });
     $all("[data-hp-roll]",root).forEach(function(x){x.style.display=manual?"":"none";});
     $all("[data-hp-digital]",root).forEach(function(x){x.style.display=manual?"none":"";});
+    if(typeof dictationEnhance==="function"&&typeof SHEET_BOOTED!=="undefined"&&SHEET_BOOTED)dictationEnhance();
   };
   $all("[data-hp-roll]",root).forEach(function(inp){
     var lv=Number(inp.getAttribute("data-hp-roll"));
@@ -2356,7 +2366,14 @@ document.addEventListener("click", function(ev){
   diceUI().modes.set(key, b.getAttribute("data-dice-choice"));
   diceRefresh(key);
   diceError(key, "");
-  if (snap) scrollRestore(snap);
+  // Restore microphone controls before restoring the scroll position, so the
+  // mutation observer does not record a temporarily shortened page as the target.
+  if(typeof SHEET_BOOTED!=="undefined" && SHEET_BOOTED && typeof dictationEnhance==="function")dictationEnhance();
+  if (snap){
+    scrollRestore(snap);
+    if(typeof SCROLL_KEEP!=="undefined" && Math.abs((window.scrollY||0)-snap.y)>1)
+      SCROLL_KEEP.pending={x:snap.x,y:snap.y,clampedY:window.scrollY||0};
+  }
 });
 document.addEventListener("input", function(ev){
   var inp = ev.target;
@@ -5480,11 +5497,737 @@ function watchPatronTokens(){
   PATRON_OBSERVER.observe(document.body, {childList:true, subtree:true, characterData:true});
 }
 /* ===================== dictation ===================== */
+/* Numeric dictation: one microphone for each set of manual die entries. */
+function dictationParseNumbers(text){
+  var units={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+  var tens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  var filler=["and","then","next","reroll","rerolled","roll","rolled","rolls","i","got","get","a","the","is","was","it","nat","natty","natural","critical","crit","dice","die","me","my","on","plus","fumble"];
+  var s=String(text||"").toLowerCase().replace(/[−–—]/g,"-");
+  s=s.replace(/\b(?:\d+\s*)?d\s*\d+\b/g," ");
+  s=s.replace(/\b(nat|natural|natty)(\d+)\b/g,"$1 $2");
+  s=s.replace(/([a-z])-(?=[a-z])/g,"$1 ");
+  s=s.replace(/(\d)\s*-\s*(?=\d)/g,"$1 ");
+  var tokens=s.match(/-?\d+(?:\.\d+)?|[a-z]+|[^\s,.;:!?/()]/g)||[];
+  var values=[],unknown=[];
+  function numeric(t){
+    if(t===undefined)return null;
+    if(Object.prototype.hasOwnProperty.call(units,t))return units[t];
+    if(Object.prototype.hasOwnProperty.call(tens,t))return tens[t];
+    return null;
+  }
+  for(var i=0;i<tokens.length;i++){
+    var t=tokens[i],n=null,sign=1;
+    if(t==="-"||t==="minus"||t==="negative"){
+      if(i+1<tokens.length){sign=-1;t=tokens[++i];}
+      else{unknown.push(t);continue;}
+    }
+    if(/^-?\d+(?:\.\d+)?$/.test(t))n=Number(t);
+    else if(numeric(t)!==null){
+      n=numeric(t);
+      if(Object.prototype.hasOwnProperty.call(tens,t)&&units[tokens[i+1]]>=1&&units[tokens[i+1]]<=9){
+        n+=units[tokens[++i]];
+      }
+    }else if(t==="hundred"){
+      n=100;
+    }else if(t==="oh"||t==="o"){
+      n=0;
+    }else if(t==="to"||t==="too"){
+      n=2;
+    }else if(t==="for"){
+      n=4;
+    }else if(t==="won"){
+      n=1;
+    }else if(t==="ate"){
+      n=8;
+    }else{
+      if(filler.indexOf(t)<0)unknown.push(t);
+      continue;
+    }
+    if(tokens[i+1]==="hundred"&&n<100){
+      i++;n*=100;
+      var j=i+1;
+      if(tokens[j]==="and"&&numeric(tokens[j+1])!==null)j++;
+      if(numeric(tokens[j])!==null){
+        var rest=numeric(tokens[j]);
+        i=j;
+        if(Object.prototype.hasOwnProperty.call(tens,tokens[j])&&units[tokens[j+1]]>=1&&units[tokens[j+1]]<=9)rest+=units[tokens[++i]];
+        n+=rest;
+      }
+    }
+    if(tokens[i+1]==="point"&&numeric(tokens[i+2])!==null){
+      var dec=String(numeric(tokens[i+2]));i+=2;
+      while(units[tokens[i+1]]!==undefined&&units[tokens[i+1]]<10)dec+=String(units[tokens[++i]]);
+      n=Number(String(n)+"."+dec);
+    }
+    values.push(sign*n);
+  }
+  return {values:values,unknown:unknown};
+}
+function diceDictationGroups(){
+  var list=[];
+  $all("[data-dgroup]").forEach(function(g){
+    var inputs=$all("[data-die]",g).filter(function(e){return e.closest("[data-dgroup]")===g&&!e.disabled;});
+    if(!inputs.length)return;
+    var host=inputs[0].closest(".dice-fields")||g;
+    var id=g.getAttribute("data-dgroup");
+    list.push({key:"group:"+id,type:"group",root:g,host:host,inputs:inputs,label:inputs.length===1?(inputs[0].getAttribute("aria-label")||"die roll"):inputs.length+" dice"});
+  });
+  $all(".ablgen-manual-row").forEach(function(row,i){
+    var inputs=$all("[data-am]",row);
+    if(!inputs.length)return;
+    var host=$(".dice-fields",row)||row;
+    var score=inputs[0].getAttribute("data-am").split(":")[0];
+    list.push({key:"ability-score:"+score,type:"ability",root:row,host:host,inputs:inputs,label:"ability score "+(Number(score)+1)});
+    $all("[data-am-die]",row).forEach(function(cell){
+      var chain=$all("[data-am]",cell);
+      var last=chain[chain.length-1];
+      if(chain.length>1&&last.value.trim()===""){
+        var xy=last.getAttribute("data-am").split(":");
+        list.push({key:"reroll:"+xy[0]+":"+xy[1],type:"reroll",root:cell,host:cell,inputs:[last],label:"reroll for score "+(Number(xy[0])+1)+", die "+(Number(xy[1])+1)});
+      }
+    });
+  });
+  $all("[data-hp-roll]").forEach(function(e){
+    if(e.disabled||e.style.display==="none")return;
+    list.push({key:"hp:"+e.getAttribute("data-hp-roll"),type:"hp",root:e.parentNode,host:e.parentNode,inputs:[e],label:e.getAttribute("aria-label")||"hit point roll"});
+  });
+  var gm=$("#gmRoll");
+  if(gm&&!gm.disabled&&GM_OPEN)list.push({key:"gm-d100",type:"gm",root:gm.closest(".row")||gm.parentNode,host:gm.closest(".row")||gm.parentNode,inputs:[gm],label:"GM roll"});
+  return list;
+}
+function diceDictationGroup(key){
+  return diceDictationGroups().filter(function(g){return g.key===key;})[0]||null;
+}
+function diceDictationEnhance(available){
+  var groups=available?diceDictationGroups():[];
+  var wanted={};
+  groups.forEach(function(g){wanted[g.key]=g;});
+  $all("[data-dice-dictation]").forEach(function(b){
+    var key=b.getAttribute("data-dice-dictation"),g=wanted[key];
+    // Keep a completed reroll's button only while that reroll is still recording.
+    if(!g&&available&&DICTATION.active&&DICTATION.active.dice===key&&key.indexOf("reroll:")===0)return;
+    if(!g||b.parentNode!==g.host||g.seen){b.remove();return;}
+    g.seen=true;
+  });
+  groups.forEach(function(g){
+    if(g.seen)return;
+    var b=document.createElement("button");
+    b.type="button";b.className="dictation-mic dice-dictation-mic noprint";
+    b.setAttribute("data-dice-dictation",g.key);
+    b.setAttribute("data-dictation-label",g.label);
+    b._dictationTarget=g.inputs[0];
+    var on=!!(DICTATION.active&&DICTATION.active.dice===g.key);
+    b.setAttribute("aria-label",(on?"Stop dictation for ":"Dictate dice for ")+g.label);
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.title=on?"Listening — tap to stop":"Say the die results in order, for example: five and three";
+    if(on)b.classList.add("listening");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"></path></svg>';
+    b.addEventListener("pointerdown",function(e){e.preventDefault();});
+    b.addEventListener("mousedown",function(e){e.preventDefault();});
+    b.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      dictationStartDice(g.key);
+    });
+    if(g.type==="hp"||g.type==="gm"){
+      var input=g.inputs[0];
+      var anchor=g.type==="gm"?(input.closest("label")||input):input;
+      anchor.insertAdjacentElement("afterend",b);
+    }else g.host.appendChild(b);
+  });
+}
+function diceDictationError(g,message){
+  if(!g)return;
+  var e=null;
+  if(g.type==="group")e=$("[data-dice-error]",g.root);
+  else if(g.type==="ability"||g.type==="reroll")e=$("#ablGenManualError");
+  else if(g.type==="hp")e=$("[data-hp-error]",g.root);
+  if(!e){
+    var container=g.root;
+    e=$(".dictation-dice-error",container);
+    if(!e){
+      e=document.createElement("div");e.className="dice-error dictation-dice-error";e.setAttribute("role","alert");
+      container.appendChild(e);
+    }
+  }
+  if(e.textContent!==message)e.textContent=message;
+}
+function diceDictationSet(input,value,commit){
+  input.value=value;
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  if(commit!==false&&input.isConnected)input.dispatchEvent(new Event("change",{bubbles:true}));
+}
+function diceDictationApply(session,text){
+  var g=diceDictationGroup(session.dice);
+  if(!g&&session.rerollKey)g=diceDictationResolve(session.dice);
+  if(!g){dictationStop(session,true);return;}
+  var snap=scrollSnapshot();
+  var parsed=dictationParseNumbers(text),values=parsed.values;
+  session.diceComplete=false;
+  if(parsed.unknown.length||!values.length){
+    diceDictationError(g,!values.length?"I didn't hear any die results. Say numbers such as five and three.":"Couldn't read \""+parsed.unknown.join(" ")+"\" as a die result. Say numbers such as five and three.");
+    scrollRestore(snap);return;
+  }
+  function capacityError(count){
+    diceDictationError(g,"Too many numbers: heard "+values.length+", but this roll needs "+count+(count===1?" die result.":" die results.")+" Say only the results for these dice.");
+  }
+  if(g.type==="ability"||g.type==="reroll"){
+    var row=g.root.closest(".ablgen-manual-row")||g.root;
+    var score=Number($("[data-am]",g.root).getAttribute("data-am").split(":")[0]);
+    // Plan the sequence before changing anything, so excess numbers change no fields.
+    var cells=g.type==="ability"?$all("[data-am-die]",row):[g.root];
+    var startK=g.type==="reroll"?session.rerollStart||1:0;
+    var plan=[],idx=0;
+    for(var c=0;c<cells.length&&idx<values.length;c++){
+      var cell=cells[c],first=$("[data-am]",cell),parts=first.getAttribute("data-am").split(":");
+      var k=startK,more=true;
+      while(more&&idx<values.length){
+        var val=values[idx++],check=diceCheck(String(val),6);
+        plan.push({cell:parts[1],k:k,value:val,check:check});
+        more=check.ok&&check.value<=2;
+        k++;
+      }
+    }
+    if(idx<values.length){capacityError(idx);scrollRestore(snap);return;}
+    var errors=[];
+    // Reset affected later dice only after validating the number of spoken results.
+    var planned={};
+    plan.forEach(function(p){planned[p.cell+":"+p.k]=p;});
+    function inputFor(j,k){
+      return document.querySelector('[data-am="'+score+":"+j+":"+k+'"]');
+    }
+    var allCells=cells.map(function(cell){return $("[data-am]",cell).getAttribute("data-am").split(":")[1];});
+    allCells.forEach(function(j){
+      var input=inputFor(j,startK);
+      if(input&&input.value!==""){
+        // Clear from the beginning of this cell to remove previous rerolls.
+        input.value="";
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+      }else if(input){
+        var existing=abilityManualDraft()[score][Number(j)];
+        if(existing.length>startK+1){
+          existing.splice(startK+1);
+          refreshAbilityGenerator();
+        }
+      }
+    });
+    plan.forEach(function(p,i){
+      var input=inputFor(p.cell,p.k);
+      if(!input)return;
+      diceDictationSet(input,p.check.ok?String(p.check.value):"",false);
+      if(!p.check.ok){
+        var again=inputFor(p.cell,p.k);
+        if(again){again.setAttribute("aria-invalid","true");}
+        errors.push("Score "+(score+1)+", die "+(Number(p.cell)+1)+(p.k?", reroll":"")+": "+p.check.error);
+      }
+    });
+    var current=diceDictationResolve(session.dice)||g;
+    var missing=$all("[data-am]",g.type==="ability"?($all(".ablgen-manual-row")[score]||row):(document.querySelector('[data-am-die="'+session.dice.split(":").slice(1).join(":")+'"]')||row)).filter(function(e){
+      return e.value.trim()===""&&(!session.rerollKey||Number(e.getAttribute("data-am").split(":")[2])>=startK);
+    });
+    var messages=errors.slice();
+    if(missing.length&&!errors.length){
+      var rerolls=missing.filter(function(e){return Number(e.getAttribute("data-am").split(":")[2])>0;}).length;
+      messages.push("Too few numbers: heard "+values.length+". "+missing.length+(missing.length===1?" die still needs":" dice still need")+" a result."+(rerolls?" Say the reroll for each 1 or 2.":""));
+    }
+    session.diceComplete=!missing.length&&!errors.length;
+    diceDictationError(current,messages.join(" "));
+  }else{
+    var count=g.inputs.length;
+    if(values.length>count){capacityError(count);scrollRestore(snap);return;}
+    var messages2=[];
+    var initial=g.inputs.slice(),initialKey=session.dice;
+    for(var i=0;i<count;i++){
+      var live=diceDictationResolve(initialKey)||g;
+      var input=live.inputs[i];
+      if(!input)break;
+      var sides=g.type==="hp"?hpInfo().die:g.type==="gm"?100:Number(input.getAttribute("data-sides"));
+      if(i>=values.length){
+        if(g.type!=="hp"&&input.value!=="")diceDictationSet(input,"",false);
+        continue;
+      }
+      var check2=diceCheck(String(values[i]),sides);
+      if(!check2.ok){
+        messages2.push("Die "+(i+1)+": "+check2.error);
+        if(g.type!=="hp")diceDictationSet(input,"",false);
+        var invalid=(diceDictationResolve(initialKey)||g).inputs[i]||input;
+        invalid.setAttribute("aria-invalid","true");
+      }else if(g.type==="hp"){
+        if(String(input.value)!==String(check2.value))diceDictationSet(input,String(check2.value),true);
+      }else diceDictationSet(input,String(check2.value),true);
+    }
+    if(values.length<count)messages2.push("Too few numbers: heard "+values.length+" of "+count+". Enter or say the remaining "+(count-values.length)+".");
+    session.diceComplete=values.length===count&&!messages2.length;
+    var finalGroup=diceDictationResolve(initialKey);
+    diceDictationError(finalGroup||g,messages2.join(" "));
+  }
+  dictationEnhance();
+  scrollRestore(snap);
+}
+function diceDictationResolve(key){
+  var g=diceDictationGroup(key);
+  if(g)return g;
+  if(key&&key.indexOf("reroll:")===0){
+    var cell=document.querySelector('[data-am-die="'+key.slice(7)+'"]');
+    if(cell)return {key:key,type:"reroll",root:cell,host:cell,inputs:$all("[data-am]",cell),label:"reroll"};
+  }
+  return null;
+}
+function dictationStartDice(key){
+  var g=diceDictationGroup(key);
+  if(!g)return;
+  if(DICTATION.active&&DICTATION.active.dice===key){dictationStop(DICTATION.active,false);return;}
+  dictationStart(g.inputs[0],key);
+}
+
+/* On-device dictation, loaded only after the player taps a microphone. */
+var LOCAL_CDN="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/";
+var LOCAL_MODEL="Xenova/whisper-tiny.en";
+var LOCAL_REVISION="79fb389fc764e7c395bd330e9531d9d32ada7049";
+var LOCAL_BASE="https://huggingface.co/"+LOCAL_MODEL+"/resolve/"+LOCAL_REVISION+"/";
+var LOCAL_FILES=[
+ [LOCAL_CDN+"transformers.min.js",888173,"text/javascript"],
+ [LOCAL_CDN+"ort-wasm-simd-threaded.jsep.mjs",44484,"text/javascript"],
+ [LOCAL_CDN+"ort-wasm-simd-threaded.jsep.wasm",21596019,"application/wasm"],
+ [LOCAL_BASE+"config.json",2202,"application/json"],
+ [LOCAL_BASE+"generation_config.json",1590,"application/json"],
+ [LOCAL_BASE+"preprocessor_config.json",339,"application/json"],
+ [LOCAL_BASE+"tokenizer_config.json",835,"application/json"],
+ [LOCAL_BASE+"tokenizer.json",2128494,"application/json"],
+ [LOCAL_BASE+"onnx/encoder_model_quantized.onnx",10124913,"application/octet-stream"],
+ [LOCAL_BASE+"onnx/decoder_model_merged_quantized.onnx",30727382,"application/octet-stream"]
+];
+var LOCAL_SPEECH={worker:null,loading:null,ready:false,requests:new Map(),seq:0,consentWait:null,nativeDisabled:false,memory:new Map(),controller:null,loadingOwner:null};
+try{LOCAL_SPEECH.nativeDisabled=sessionStorage.getItem("prenum-dictation-fallback")==="1";}catch(e){}
+function dictationIsBrave(){
+ try{return !!(navigator.brave);}catch(e){return false;}
+}
+function dictationNative(){
+ if(typeof window==="undefined"||window.isSecureContext===false)return null;
+ return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+}
+function dictationUseLocal(){
+ return dictationIsBrave()||LOCAL_SPEECH.nativeDisabled||!dictationNative();
+}
+function localSpeechNotice(){
+ if(!dictationIsBrave()&&!LOCAL_SPEECH.nativeDisabled)return;
+ if($("#dictationFallbackNote"))return;
+ var main=document.querySelector("main");
+ if(!main)return;
+ var note=document.createElement("div");
+ note.id="dictationFallbackNote";note.className="dictation-note noprint";note.setAttribute("role","status");
+ var text=document.createElement("span");
+ text.textContent=(dictationIsBrave()?"Dictation isn't supported by Brave's built-in speech service. ":"The browser's speech service isn't available. ")+
+   "The microphone can use on-device dictation instead, or you can use Chrome or Edge. ";
+ var hint=document.createElement("span");hint.className="muted small";
+ hint.textContent="Another option: press Windows key + H for Windows voice typing.";
+ text.appendChild(hint);
+ var close=document.createElement("button");close.type="button";close.className="small";close.textContent="Dismiss";
+ close.addEventListener("click",function(){LOCAL_SPEECH.dismissed=true;note.remove();});
+ if(LOCAL_SPEECH.dismissed)return;
+ note.appendChild(text);note.appendChild(close);main.insertBefore(note,main.firstChild);
+}
+function localSpeechPanel(){
+ var p=$("#localSpeechPanel");
+ if(p)return p;
+ p=document.createElement("div");p.id="localSpeechPanel";p.className="noprint";
+ p.setAttribute("role","dialog");p.setAttribute("aria-label","On-device dictation");
+ p.innerHTML='<div id="localSpeechMessage"></div><p id="localSpeechDetail" class="note"></p><progress id="localSpeechProgress" max="100" value="0" aria-label="Speech model download progress"></progress><div class="row" style="margin-top:8px"><button type="button" class="primary" id="localSpeechDownload">Download and start</button><button type="button" id="localSpeechCancel">Cancel</button></div>';
+ document.body.appendChild(p);
+ return p;
+}
+function localSpeechShow(message,detail,progress,consent){
+ var p=localSpeechPanel();p.hidden=false;
+ $("#localSpeechMessage",p).textContent=message;
+ $("#localSpeechDetail",p).textContent=detail||"";
+ $("#localSpeechProgress",p).hidden=!!consent;
+ if(typeof progress==="number")$("#localSpeechProgress",p).value=Math.max(0,Math.min(100,progress));
+ $("#localSpeechDownload",p).hidden=!consent;
+ $("#localSpeechCancel",p).textContent=consent?"Not now":"Cancel";
+ $("#localSpeechCancel",p).onclick=function(){
+   if(DICTATION.active)dictationStop(DICTATION.active,true);
+   p.hidden=true;
+ };
+ if(consent)$("#localSpeechDownload",p).focus({preventScroll:true});
+ return p;
+}
+function localSpeechHide(){
+ var p=$("#localSpeechPanel");if(p)p.hidden=true;
+}
+function localSpeechIDB(mode,key,value){
+ return new Promise(function(resolve,reject){
+   if(!window.indexedDB){reject(new Error("Storage unavailable"));return;}
+   var req=window.indexedDB.open("prenum-local-speech",1);
+   req.onupgradeneeded=function(){req.result.createObjectStore("files");};
+   req.onerror=function(){reject(req.error);};
+   req.onsuccess=function(){
+     var db=req.result,tx=db.transaction("files",mode),store=tx.objectStore("files");
+     var op=mode==="readonly"?store.get(key):store.put(value,key),result;
+     op.onsuccess=function(){result=op.result;};
+     tx.oncomplete=function(){db.close();resolve(result);};
+     tx.onerror=tx.onabort=function(){db.close();reject(tx.error||new Error("Storage failed"));};
+   };
+ });
+}
+async function localSpeechGet(url){
+ try{
+   if(window.caches){
+     var c=await caches.open("prenum-local-speech-v1"),r=await c.match(url);
+     if(r)return await r.arrayBuffer();
+   }
+ }catch(e){}
+ try{
+   var v=await localSpeechIDB("readonly",url);
+   if(v)return v;
+ }catch(e){}
+ return null;
+}
+async function localSpeechPut(url,data,type){
+ try{
+   if(window.caches){
+     var c=await caches.open("prenum-local-speech-v1");
+     await c.put(url,new Response(data,{headers:{"Content-Type":type||"application/octet-stream"}}));
+     return true;
+   }
+ }catch(e){}
+ try{await localSpeechIDB("readwrite",url,data);return true;}catch(e){LOCAL_SPEECH.cacheFailed=true;return false;}
+}
+async function localSpeechCached(){
+ try{return localStorage.getItem("prenum-local-speech-ready")==="1";}catch(e){return false;}
+}
+function localSpeechConsent(){
+ return new Promise(function(resolve,reject){
+   var p=localSpeechShow("Download the speech model, about 66 MB, once?",
+     "On-device dictation downloads the speech model and its runtime from Hugging Face and jsDelivr. Your recordings are processed on this device. The download is saved in this browser for later visits. To skip this, use Windows key + H or your keyboard's microphone.",0,true);
+   LOCAL_SPEECH.consentWait=function(yes){
+     LOCAL_SPEECH.consentWait=null;
+     if(yes)resolve();else{var e=new Error("Download cancelled");e.name="AbortError";reject(e);}
+   };
+   $("#localSpeechDownload",p).onclick=function(){if(LOCAL_SPEECH.consentWait)LOCAL_SPEECH.consentWait(true);};
+ });
+}
+function localSpeechWorker(){
+ var transcriber=null,seq=0,pending=new Map();
+ function request(url){
+   return new Promise(function(resolve,reject){
+     var id=++seq;pending.set(id,{resolve:resolve,reject:reject});
+     self.postMessage({type:"fetch",id:id,url:url});
+   });
+ }
+ var originalFetch=self.fetch.bind(self);
+ self.fetch=async function(input,init){
+   var url=typeof input==="string"?input:input instanceof URL?input.href:input.url;
+   if(url.indexOf("blob:")===0||url.indexOf("data:")===0)return originalFetch(input,init);
+   var data=await request(url);
+   return new Response(data.buffer,{status:200,headers:{"Content-Type":data.type,"Content-Length":String(data.buffer.byteLength)}});
+ };
+ self.onmessage=async function(ev){
+   var m=ev.data;
+   if(m.type==="fetched"){
+     var p=pending.get(m.id);if(!p)return;pending.delete(m.id);
+     if(m.error)p.reject(new Error(m.error));else p.resolve(m.data);
+     return;
+   }
+   try{
+     if(m.type==="init"){
+       var libURL=URL.createObjectURL(new Blob([m.library],{type:"text/javascript"}));
+       var lib=await import(libURL);
+       lib.env.allowLocalModels=false;
+       lib.env.useBrowserCache=false;
+       lib.env.useCustomCache=false;
+       var wasm=lib.env.backends.onnx.wasm;
+       wasm.numThreads=1;
+       wasm.proxy=false;
+       wasm.wasmPaths={
+         mjs:URL.createObjectURL(new Blob([m.wasmModule],{type:"text/javascript"})),
+         wasm:URL.createObjectURL(new Blob([m.wasmBinary],{type:"application/wasm"}))
+       };
+       transcriber=await lib.pipeline("automatic-speech-recognition",m.model,{device:"wasm",dtype:"q8",revision:m.revision});
+       self.postMessage({type:"done",id:m.id});
+     }else if(m.type==="transcribe"){
+       var result=await transcriber(new Float32Array(m.audio),{chunk_length_s:30,stride_length_s:0});
+       self.postMessage({type:"done",id:m.id,text:result&&result.text||""});
+     }
+   }catch(e){self.postMessage({type:"done",id:m.id,error:String(e&&e.message||e)});}
+ };
+}
+function localSpeechSend(message,transfer){
+ return new Promise(function(resolve,reject){
+   var id=++LOCAL_SPEECH.seq;
+   LOCAL_SPEECH.requests.set(id,{resolve:resolve,reject:reject});
+   message.id=id;
+   try{LOCAL_SPEECH.worker.postMessage(message,transfer||[]);}catch(e){LOCAL_SPEECH.requests.delete(id);reject(e);}
+ });
+}
+function localSpeechType(url){
+ var f=LOCAL_FILES.filter(function(x){return x[0]===url;})[0];
+ return f?f[2]:"application/octet-stream";
+}
+async function localSpeechDownload(url,progress){
+ var cached=await localSpeechGet(url);
+ if(cached){if(progress)progress(cached.byteLength);return cached;}
+ // Never download anything unless the player agreed during a microphone session.
+ if(!LOCAL_SPEECH.allowed)throw new Error("Speech model download was not approved.");
+ var response;
+ try{
+   response=await fetch(url,{signal:LOCAL_SPEECH.controller?LOCAL_SPEECH.controller.signal:undefined});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   var chunks=[],loaded=0;
+   if(response.body&&response.body.getReader){
+     var reader=response.body.getReader();
+     while(true){
+       var part=await reader.read();
+       if(part.done)break;
+       chunks.push(part.value);loaded+=part.value.byteLength;
+       if(progress)progress(loaded);
+     }
+   }else{
+     var all=new Uint8Array(await response.arrayBuffer());chunks.push(all);loaded=all.byteLength;
+     if(progress)progress(loaded);
+   }
+   var data=new Uint8Array(loaded),offset=0;
+   chunks.forEach(function(c){data.set(c,offset);offset+=c.byteLength;});
+   await localSpeechPut(url,data.buffer,localSpeechType(url));
+   return data.buffer;
+ }catch(e){
+   if(e&&e.name==="AbortError")throw e;
+   var host="";try{host=new URL(url).host;}catch(x){}
+   var error=new Error("Couldn't download the on-device speech files"+(host?" from "+host:"")+". Brave Shields or another blocker may be blocking this download, or the network may be offline. Allow huggingface.co and cdn.jsdelivr.net for this site, then tap the microphone to try again. Windows key + H also works.");
+   error.name="SpeechDownloadError";throw error;
+ }
+}
+function localSpeechResetWorker(error){
+ if(LOCAL_SPEECH.worker){try{LOCAL_SPEECH.worker.terminate();}catch(e){} }
+ LOCAL_SPEECH.worker=null;LOCAL_SPEECH.ready=false;
+ LOCAL_SPEECH.requests.forEach(function(r){r.reject(error||new Error("On-device dictation stopped."));});
+ LOCAL_SPEECH.requests.clear();
+}
+async function localSpeechLoad(){
+ if(LOCAL_SPEECH.ready&&LOCAL_SPEECH.worker)return;
+ if(LOCAL_SPEECH.loading)return LOCAL_SPEECH.loading;
+ LOCAL_SPEECH.loading=(async function(){
+   var cached=await localSpeechCached();
+   // Check that the cache still contains the files before skipping consent.
+   if(cached){
+     try{
+       if(window.caches){
+         var c=await caches.open("prenum-local-speech-v1");
+         var keys=(await c.keys()).map(function(r){return r.url;});
+         cached=LOCAL_FILES.every(function(f){return keys.indexOf(f[0])>=0;});
+       }else cached=false;
+     }catch(e){cached=false;}
+   }
+   if(!cached && LOCAL_SPEECH.downloadedThisPage)cached=LOCAL_FILES.every(function(f){return LOCAL_SPEECH.memory.has(f[0]);});
+   if(!cached){
+     // IndexedDB is used when Cache Storage is unavailable, for example on a local file.
+     if(await localSpeechCached()){
+       try{
+         var idbOK=true;
+         for(var fi=0;fi<LOCAL_FILES.length;fi++){if(!await localSpeechIDB("readonly",LOCAL_FILES[fi][0])){idbOK=false;break;}}
+         cached=idbOK;
+       }catch(e){}
+     }
+   }
+   if(!cached)await localSpeechConsent();
+   if(LOCAL_SPEECH.cancelLoad){var ce=new Error("Cancelled");ce.name="AbortError";throw ce;}
+   LOCAL_SPEECH.allowed=true;
+   LOCAL_SPEECH.controller=typeof AbortController!=="undefined"?new AbortController():null;
+   LOCAL_SPEECH.cacheFailed=false;
+   var total=LOCAL_FILES.reduce(function(a,f){return a+f[1];},0),loaded={};
+   localSpeechShow(cached?"Loading saved speech model…":"Downloading speech model…","",0,false);
+   var got={};
+   for(var i=0;i<LOCAL_FILES.length;i++){
+     var f=LOCAL_FILES[i],url=f[0];
+     var data=LOCAL_SPEECH.memory.has(url)?LOCAL_SPEECH.memory.get(url):await localSpeechDownload(url,(function(u){
+       return function(n){
+         loaded[u]=n;
+         var sum=Object.keys(loaded).reduce(function(a,k){return a+loaded[k];},0);
+         localSpeechShow(cached?"Loading saved speech model…":"Downloading speech model…", (sum/1000000).toFixed(1)+" of "+(total/1000000).toFixed(1)+" MB",sum/total*100,false);
+       };
+     })(url));
+     loaded[url]=f[1];
+     if(LOCAL_SPEECH.cancelLoad){var cancel=new Error("Cancelled");cancel.name="AbortError";throw cancel;}
+     if(LOCAL_SPEECH.cacheFailed)LOCAL_SPEECH.memory.set(url,data);
+     if(i<3)got[url]=data;
+   }
+   LOCAL_SPEECH.downloadedThisPage=true;
+   if(!LOCAL_SPEECH.cacheFailed){
+     try{localStorage.setItem("prenum-local-speech-ready","1");}catch(e){}
+     LOCAL_SPEECH.memory.clear();
+   }
+   localSpeechShow("Preparing on-device dictation…",LOCAL_SPEECH.cacheFailed?"This browser couldn't save the model; it may need to download it again next visit.":"",100,false);
+   var workerURL=URL.createObjectURL(new Blob(["("+localSpeechWorker.toString()+")();"],{type:"text/javascript"}));
+   try{
+     LOCAL_SPEECH.worker=new Worker(workerURL,{type:"module"});
+   }catch(e){URL.revokeObjectURL(workerURL);throw e;}
+   LOCAL_SPEECH.worker.onerror=function(e){localSpeechResetWorker(new Error(e&&e.message||"Couldn't start the on-device speech worker."));};
+   LOCAL_SPEECH.worker.onmessage=async function(ev){
+     var m=ev.data;
+     if(m.type==="fetch"){
+       var worker=LOCAL_SPEECH.worker;
+       try{
+         var buffer=LOCAL_SPEECH.memory.has(m.url)?LOCAL_SPEECH.memory.get(m.url).slice(0):await localSpeechDownload(m.url);
+         if(worker&&worker===LOCAL_SPEECH.worker)worker.postMessage({type:"fetched",id:m.id,data:{buffer:buffer,type:localSpeechType(m.url)}},[buffer]);
+       }catch(e){if(worker&&worker===LOCAL_SPEECH.worker)worker.postMessage({type:"fetched",id:m.id,error:String(e&&e.message||e)});}
+       return;
+     }
+     if(m.type==="done"){
+       var r=LOCAL_SPEECH.requests.get(m.id);if(!r)return;
+       LOCAL_SPEECH.requests.delete(m.id);
+       if(m.error)r.reject(new Error(m.error));else r.resolve(m);
+     }
+   };
+   var wasmBin=got[LOCAL_FILES[2][0]];
+   await localSpeechSend({type:"init",library:got[LOCAL_FILES[0][0]],wasmModule:got[LOCAL_FILES[1][0]],wasmBinary:wasmBin,model:LOCAL_MODEL,revision:LOCAL_REVISION});
+   URL.revokeObjectURL(workerURL);
+   LOCAL_SPEECH.ready=true;
+   localSpeechHide();
+ })();
+ try{await LOCAL_SPEECH.loading;}
+ catch(e){
+   localSpeechResetWorker(e);
+   throw e;
+ }finally{
+   LOCAL_SPEECH.loading=null;LOCAL_SPEECH.controller=null;LOCAL_SPEECH.cancelLoad=false;
+ }
+}
+function localSpeechResample(chunks,rate){
+ var length=chunks.reduce(function(a,c){return a+c.length;},0);
+ var input=new Float32Array(length),offset=0;
+ chunks.forEach(function(c){input.set(c,offset);offset+=c.length;});
+ if(rate===16000)return input;
+ var out=new Float32Array(Math.floor(length*16000/rate)),ratio=rate/16000;
+ for(var i=0;i<out.length;i++){
+   var start=Math.floor(i*ratio),end=Math.min(length,Math.floor((i+1)*ratio));
+   if(end>start){
+     var sum=0;for(var j=start;j<end;j++)sum+=input[j];
+     out[i]=sum/(end-start);
+   }else out[i]=input[Math.min(start,length-1)]||0;
+ }
+ return out;
+}
+function LocalSpeechRecognition(){
+ this.isLocal=true;this.ended=false;this.chunks=[];this.samples=0;
+}
+LocalSpeechRecognition.prototype.cleanup=function(){
+ clearTimeout(this.timer);
+ if(this.processor){try{this.processor.disconnect();this.processor.onaudioprocess=null;}catch(e){}this.processor=null;}
+ if(this.source){try{this.source.disconnect();}catch(e){}this.source=null;}
+ if(this.stream){this.stream.getTracks().forEach(function(t){t.stop();});this.stream=null;}
+ if(this.context){try{this.context.close();}catch(e){}this.context=null;}
+};
+LocalSpeechRecognition.prototype.end=function(error,text){
+ if(this.ended)return;
+ this.ended=true;this.cleanup();localSpeechHide();
+ if(error){if(this.onerror)this.onerror(error);}
+ else if(text){
+   var r=[{transcript:text}];r.isFinal=true;
+   if(this.onresult)this.onresult({resultIndex:0,results:[r]});
+ }else if(!this.aborted&&this.transcribing){
+   if(this.onerror)this.onerror({error:"no-speech"});
+ }
+ if(this.onend)this.onend();
+};
+LocalSpeechRecognition.prototype.fail=function(e){
+ if(this.ended)return;
+ var name=e&&e.name||"";
+ if(name==="NotAllowedError"||name==="SecurityError")this.end({error:"not-allowed"});
+ else if(name==="NotFoundError"||name==="NotReadableError")this.end({error:"audio-capture"});
+ else if(name==="AbortError"){this.aborted=true;this.end();}
+ else this.end({error:"local-error",message:name==="SpeechDownloadError"?e.message:"On-device dictation couldn't finish. "+String(e&&e.message||e)+" You can still use Windows key + H or your keyboard's microphone."});
+};
+LocalSpeechRecognition.prototype.start=function(){
+ var self=this;
+ var AC=window.AudioContext||window.webkitAudioContext;
+ try{
+   if(AC){this.context=new AC();if(this.context.state==="suspended")this.context.resume().catch(function(){});}
+ }catch(e){}
+ (async function(){
+   try{
+     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw new Error("Microphone recording requires HTTPS or localhost and a supported browser.");
+     if(self.onstatus&&!LOCAL_SPEECH.ready)self.onstatus("Preparing on-device dictation…");
+     if(LOCAL_SPEECH.loading){
+       try{await LOCAL_SPEECH.loading;}catch(e){}
+       if(self.ended)return;
+     }
+     LOCAL_SPEECH.loadingOwner=self;
+     await localSpeechLoad();
+     if(self.ended)return;
+     var stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+     if(self.ended){stream.getTracks().forEach(function(t){t.stop();});return;}
+     self.stream=stream;
+     var ctx=self.context;
+     if(ctx.state==="suspended")await ctx.resume();
+     if(self.ended)return;
+     self.rate=ctx.sampleRate;
+     self.source=ctx.createMediaStreamSource(stream);
+     function receive(data){
+       if(self.ended||self.transcribing)return;
+       self.chunks.push(new Float32Array(data));
+       self.samples+=data.length;
+       if(self.samples>=self.rate*29)self.stop();
+     }
+     if(ctx.audioWorklet&&window.AudioWorkletNode){
+       var code="class PrenumRecorder extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c)this.port.postMessage(c.slice(0));return true;}}registerProcessor('prenum-recorder',PrenumRecorder);";
+       var url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+       try{
+         await ctx.audioWorklet.addModule(url);
+         if(self.ended)return;
+         var node=new AudioWorkletNode(ctx,"prenum-recorder");
+         node.port.onmessage=function(e){receive(e.data);};
+         node.connect(ctx.destination);
+         self.source.connect(node);
+         self.processor=node;
+       }finally{URL.revokeObjectURL(url);}
+     }else{
+       var processor=ctx.createScriptProcessor(4096,1,1);
+       processor.onaudioprocess=function(e){receive(e.inputBuffer.getChannelData(0));e.outputBuffer.getChannelData(0).fill(0);};
+       self.source.connect(processor);processor.connect(ctx.destination);
+       self.processor=processor;
+     }
+     self.recording=true;
+     if(self.onstart)self.onstart();
+   }catch(e){self.fail(e);}
+ })();
+};
+LocalSpeechRecognition.prototype.stop=async function(){
+ if(this.ended||this.transcribing)return;
+ if(!this.recording){this.abort();return;}
+ this.recording=false;this.transcribing=true;
+ var rate=this.rate,chunks=this.chunks;
+ this.cleanup();
+ if(this.onstatus)this.onstatus("Converting speech to text on this device…");
+ try{
+   var audio=localSpeechResample(chunks,rate);
+   this.chunks=[];
+   if(!audio.length){this.end();return;}
+   var result=await localSpeechSend({type:"transcribe",audio:audio.buffer},[audio.buffer]);
+   if(this.ended)return;
+   this.end(null,String(result.text||"").trim());
+ }catch(e){this.fail(e);}
+};
+LocalSpeechRecognition.prototype.abort=function(){
+ if(this.ended)return;
+ if(LOCAL_SPEECH.loading&&LOCAL_SPEECH.loadingOwner===this){
+   LOCAL_SPEECH.cancelLoad=true;
+   if(LOCAL_SPEECH.consentWait)LOCAL_SPEECH.consentWait(false);
+   if(LOCAL_SPEECH.controller)LOCAL_SPEECH.controller.abort();
+   localSpeechResetWorker(Object.assign(new Error("Cancelled"),{name:"AbortError"}));
+ }
+ this.aborted=true;
+ this.chunks=[];
+ if(this.transcribing)localSpeechResetWorker(Object.assign(new Error("Cancelled"),{name:"AbortError"}));
+ this.end();
+};
+
 var DICTATION={active:null,selections:new WeakMap(),statusTimer:null};
 function dictationAPI(){
   if(typeof window==="undefined")return null;
   if(window.isSecureContext===false)return null;
-  return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+  if(dictationUseLocal()){
+    if(window.Worker&&window.WebAssembly&&navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext))return LocalSpeechRecognition;
+    return dictationIsBrave()?null:dictationNative();
+  }
+  return dictationNative();
 }
 function dictationEligible(el){
   if(!el||el.nodeType!==1)return false;
@@ -5493,6 +6236,7 @@ function dictationEligible(el){
   if(el.tagName!=="INPUT")return false;
   var type=(el.getAttribute("type")||"text").toLowerCase();
   if(["text","search","email","url"].indexOf(type)<0)return false;
+  if(el.classList.contains("diceexpr")||el.hasAttribute("data-dexpr")||el.hasAttribute("data-sp-expr")||el.getAttribute("data-af")==="damage"||el.hasAttribute("data-no-dictation"))return false;
   if(el.hasAttribute("data-die")||el.hasAttribute("data-am")||el.classList.contains("die-input"))return false;
   if(["numeric","decimal","tel"].indexOf(el.getAttribute("inputmode")||"")>=0)return false;
   return true;
@@ -5540,11 +6284,11 @@ function dictationStatus(message,listening){
 }
 function dictationRefreshButtons(){
   $all(".dictation-mic").forEach(function(b){
-    var on=!!(DICTATION.active&&DICTATION.active.el===b._dictationTarget);
+    var on=!!(DICTATION.active&&(DICTATION.active.dice?DICTATION.active.dice===b.getAttribute("data-dice-dictation"):!b.hasAttribute("data-dice-dictation")&&DICTATION.active.el===b._dictationTarget));
     b.classList.toggle("listening",on);
     b.setAttribute("aria-pressed",on?"true":"false");
     var label=b.getAttribute("data-dictation-label")||"this field";
-    b.setAttribute("aria-label",(on?"Stop dictation for ":"Dictate into ")+label);
+    b.setAttribute("aria-label",(on?"Stop dictation for ":b.hasAttribute("data-dice-dictation")?"Dictate dice for ":"Dictate into ")+label);
     b.title=on?"Listening — tap to stop":"Dictate into "+label;
   });
 }
@@ -5562,6 +6306,12 @@ function dictationFindReplacement(old){
 function dictationTarget(session){
   if(session.owner!==P())return null;
   if(session.gm&&!GM_OPEN)return null;
+  if(session.dice){
+    var group=diceDictationResolve(session.dice);
+    if(!group||!group.inputs.length)return null;
+    session.el=group.inputs[0];
+    return session.el;
+  }
   var el=dictationFindReplacement(session.el);
   if(!el)return null;
   session.el=el;
@@ -5605,6 +6355,8 @@ function dictationInsert(session,text){
 }
 function dictationFinish(session,message){
   if(DICTATION.active!==session)return;
+  clearTimeout(session.watchdog);
+  clearTimeout(session.stopTimer);
   DICTATION.active=null;
   dictationRefreshButtons();
   dictationStatus(message||session.error||"",false);
@@ -5621,6 +6373,7 @@ function dictationStop(session,abort){
   dictationStatus("Stopping dictation…",true);
   try{session.rec.stop();}catch(e){dictationFinish(session,"");}
   clearTimeout(session.stopTimer);
+  if(session.rec.isLocal)return;
   session.stopTimer=setTimeout(function(){
     if(DICTATION.active===session){
       session.aborted=true;
@@ -5629,14 +6382,14 @@ function dictationStop(session,abort){
     }
   },1500);
 }
-function dictationStart(el){
-  if(!dictationEligible(el))return;
+function dictationStart(el,diceKey,forceLocal){
+  if(!diceKey&&!dictationEligible(el))return;
   if(DICTATION.active){
     var current=DICTATION.active;
-    if(current.el===el){dictationStop(current,false);return;}
+    if((diceKey&&current.dice===diceKey)||(!diceKey&&!current.dice&&current.el===el)){dictationStop(current,false);return;}
     dictationStop(current,true);
   }
-  var API=dictationAPI();
+  var API=forceLocal?LocalSpeechRecognition:dictationAPI();
   if(!API){dictationStatus("Dictation is unavailable here. Use your device keyboard’s microphone instead.",false);return;}
   var snap=scrollSnapshot();
   var end=String(el.value||"").length;
@@ -5644,53 +6397,112 @@ function dictationStart(el){
   if(document.activeElement===el&&typeof el.selectionStart==="number")sel=[el.selectionStart,el.selectionEnd];
   var rec;
   try{rec=new API();}catch(e){
+    if(API!==LocalSpeechRecognition){
+      LOCAL_SPEECH.nativeDisabled=true;
+      localSpeechNotice();
+      dictationStart(el,diceKey,true);
+      return;
+    }
     dictationStatus("Could not start dictation. Use your device keyboard’s microphone instead.",false);return;
   }
-  var session={el:el,rec:rec,owner:P(),gm:!!el.closest("#gmPanel"),start:sel[0],end:sel[1],inserted:{},aborted:false};
-  rec.lang=document.documentElement.lang||navigator.language||"en-US";
+  var session={el:el,rec:rec,owner:P(),gm:!!el.closest("#gmPanel"),start:sel[0],end:sel[1],inserted:{},aborted:false,dice:diceKey||"",chunks:[],heard:false};
+  if(diceKey&&diceKey.indexOf("reroll:")===0){
+    session.rerollKey=diceKey;
+    var initial=diceDictationResolve(diceKey);
+    session.rerollStart=initial?initial.inputs.length-1:1;
+  }
+  function label(){
+    if(session.dice){var g=diceDictationResolve(session.dice);return g?g.label:"dice";}
+    return dictationLabel(session.el);
+  }
+  rec.lang=API===LocalSpeechRecognition?"en-US":(document.documentElement.lang||navigator.language||"en-US");
   rec.continuous=true;
   rec.interimResults=true;
   rec.maxAlternatives=1;
   DICTATION.active=session;
+  function fallback(){
+    if(DICTATION.active!==session)return;
+    clearTimeout(session.watchdog);
+    LOCAL_SPEECH.nativeDisabled=true;
+    try{sessionStorage.setItem("prenum-dictation-fallback","1");}catch(e){}
+    session.aborted=true;
+    try{rec.abort();}catch(e){}
+    DICTATION.active=null;
+    localSpeechNotice();
+    var target=dictationTarget(session);
+    if(target){
+      DICTATION.selections.set(target,[session.start,session.end]);
+      dictationStart(target,session.dice,true);
+    }else dictationFinish(session,"");
+  }
+  rec.onstatus=function(message){
+    if(DICTATION.active!==session)return;
+    dictationStatus(message+(session.dice?" — "+label():""),true);
+  };
   rec.onstart=function(){
     if(DICTATION.active!==session)return;
-    dictationStatus("Listening — "+dictationLabel(session.el),true);
+    session.nativeStarted=true;
+    clearTimeout(session.watchdog);
+    dictationStatus("Listening — "+label()+(API===LocalSpeechRecognition?" (on this device; tap Stop when finished)":""),true);
   };
   rec.onresult=function(ev){
     if(DICTATION.active!==session||session.aborted)return;
     if(!dictationTarget(session)){dictationStop(session,true);return;}
+    clearTimeout(session.watchdog);
     var interim=[];
     for(var i=ev.resultIndex||0;i<ev.results.length;i++){
       var r=ev.results[i],text=r&&r[0]?r[0].transcript:"";
       if(r.isFinal){
         if(!session.inserted[i]){
           session.inserted[i]=true;
-          dictationInsert(session,text);
+          if(String(text).trim())session.heard=true;
+          if(session.dice){
+            if(String(text).trim()){
+              session.chunks.push(String(text).trim());
+              diceDictationApply(session,session.chunks.join(" "));
+            }
+          }else dictationInsert(session,text);
           if(DICTATION.active!==session)return;
         }
       }else if(text)interim.push(text);
     }
-    dictationStatus("Listening — "+dictationLabel(session.el)+(interim.length?": "+interim.join(" "):""),true);
+    dictationStatus("Listening — "+label()+(interim.length?": "+interim.join(" "):""),true);
+    if(session.dice&&session.diceComplete&&!session.stopping&&API!==LocalSpeechRecognition)dictationStop(session,false);
   };
   rec.onerror=function(ev){
     if(DICTATION.active!==session)return;
     var code=ev&&ev.error||"";
     if(code==="aborted")return;
-    if(code==="no-speech")session.error="No speech heard. Try dictation again.";
-    else if(code==="not-allowed"||code==="service-not-allowed")session.error="Dictation is blocked or unavailable here. Allow microphone access, or use your device keyboard’s microphone.";
-    else if(code==="audio-capture")session.error="No microphone was found. Use your device keyboard’s microphone instead.";
+    if(!rec.isLocal&&(code==="network"||code==="service-not-allowed"||code==="language-not-supported")){
+      fallback();return;
+    }
+    if(!rec.isLocal&&code==="not-allowed"&&dictationIsBrave()){fallback();return;}
+    if(code==="local-error")session.error=ev.message||"On-device dictation failed.";
+    else if(code==="no-speech")session.error="No speech heard. Try dictation again.";
+    else if(code==="not-allowed")session.error="Microphone access is blocked. Allow the microphone for this site, or use your device keyboard’s microphone (Windows key + H).";
+    else if(code==="audio-capture")session.error="No microphone was found or the microphone is in use. Check your microphone and try again.";
+    else if(code==="network")session.error="The speech service couldn't connect. Check your connection and try again.";
     else session.error="Dictation stopped. Try again, or use your device keyboard’s microphone.";
     dictationStatus(session.error,false);
   };
   rec.onend=function(){
     clearTimeout(session.stopTimer);
+    clearTimeout(session.watchdog);
     dictationFinish(session,session.error||"");
   };
   try{
+    dictationStatus((API===LocalSpeechRecognition&&!LOCAL_SPEECH.ready?"Preparing on-device dictation — ":"Listening — ")+label(),true);
     rec.start();
-    dictationStatus("Listening — "+dictationLabel(el),true);
+    if(DICTATION.active===session){
+      if(API!==LocalSpeechRecognition&&!session.nativeStarted){
+        session.watchdog=setTimeout(function(){
+          if(DICTATION.active===session&&!session.heard)fallback();
+        },8000);
+      }
+    }
   }catch(e){
-    dictationFinish(session,"Could not start dictation. Use your device keyboard’s microphone instead.");
+    if(API!==LocalSpeechRecognition)fallback();
+    else dictationFinish(session,"Could not start dictation. Use your device keyboard’s microphone instead.");
   }
   dictationEnhance();
   dictationRefreshButtons();
@@ -5705,6 +6517,8 @@ function dictationEnhance(){
     }
   }
   var available=!!dictationAPI();
+  localSpeechNotice();
+  diceDictationEnhance(available);
   if(!available){
     $all(".dictation-field").forEach(function(w){
       var field=w.querySelector("input,textarea");
