@@ -4235,6 +4235,87 @@ function loadGameData(){
   return GAME_DATA_PROMISE;
 }
 
+/* Keep scroll positions and focus when a control re-renders the sheet or the GM panel. */
+var SCROLL_KEEP = {depth: 0, snap: null};
+function scrollControlSignature(el){
+  var parts = [el.tagName, el.id || "", el.getAttribute("type") || "", el.getAttribute("name") || ""];
+  for (var i = 0; i < el.attributes.length; i++){
+    var a = el.attributes[i];
+    if (a.name.indexOf("data-") === 0) parts.push(a.name + "=" + a.value);
+  }
+  return parts.join("|");
+}
+function scrollFocusSnapshot(){
+  var el = document.activeElement;
+  if (!el || el === document.body || el === document.documentElement || el.nodeType !== 1) return null;
+  var sig = scrollControlSignature(el);
+  var same = Array.prototype.filter.call(document.getElementsByTagName(el.tagName), function(x){ return scrollControlSignature(x) === sig; });
+  var snap = {sig: sig, idx: same.indexOf(el), sel: null, inGM: !!el.closest("#gmPanel")};
+  try { if (typeof el.selectionStart === "number" && /^(text|search|password|tel|url)$/.test(el.type || "text")) snap.sel = [el.selectionStart, el.selectionEnd]; } catch(e){}
+  return snap;
+}
+function scrollSnapshot(){
+  var boxes = [];
+  var all = document.querySelectorAll("*");
+  for (var i = 0; i < all.length; i++){
+    var e = all[i];
+    if ((e.scrollTop || e.scrollLeft) && e !== document.documentElement && e !== document.body) boxes.push({el: e, id: e.id || "", top: e.scrollTop, left: e.scrollLeft});
+  }
+  var details = Array.prototype.map.call(document.querySelectorAll("details"), function(d){ return d.open; });
+  return {x: window.scrollX || window.pageXOffset || 0, y: window.scrollY || window.pageYOffset || 0, boxes: boxes, focus: scrollFocusSnapshot(), details: details};
+}
+function scrollRestore(s){
+  if (!s) return;
+  var root = document.documentElement, prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  if (s.details){
+    var ds = document.querySelectorAll("details");
+    if (ds.length === s.details.length){
+      for (var di = 0; di < ds.length; di++) if (ds[di].open !== s.details[di]) ds[di].open = s.details[di];
+    }
+  }
+  if (s.focus){
+    var ae = document.activeElement;
+    var stillThere = ae && ae !== document.body && ae.nodeType === 1 && scrollControlSignature(ae) === s.focus.sig;
+    if (!stillThere){
+      var cands = Array.prototype.filter.call(document.getElementsByTagName(s.focus.sig.split("|")[0]), function(x){ return scrollControlSignature(x) === s.focus.sig; });
+      var target = cands[s.focus.idx] || (cands.length === 1 ? cands[0] : null);
+      if (target && typeof target.focus === "function" && !target.disabled){
+        try { target.focus({preventScroll: true}); } catch(e){ try { target.focus(); } catch(e2){} }
+        if (s.focus.sel){ try { target.setSelectionRange(s.focus.sel[0], s.focus.sel[1]); } catch(e3){} }
+      }
+    }
+  }
+  s.boxes.forEach(function(b){
+    var el = b.el && b.el.isConnected ? b.el : (b.id ? document.getElementById(b.id) : null);
+    if (!el) return;
+    if (el.scrollTop !== b.top) el.scrollTop = b.top;
+    if (el.scrollLeft !== b.left) el.scrollLeft = b.left;
+  });
+  var y = window.scrollY || window.pageYOffset || 0, x = window.scrollX || window.pageXOffset || 0;
+  if (Math.abs(y - s.y) > 0.5 || Math.abs(x - s.x) > 0.5) window.scrollTo(s.x, s.y);
+  root.style.scrollBehavior = prev;
+}
+function scrollKeepWrap(fn){
+  return function(){
+    var outer = SCROLL_KEEP.depth === 0;
+    if (outer) SCROLL_KEEP.snap = scrollSnapshot();
+    SCROLL_KEEP.depth++;
+    try { return fn.apply(this, arguments); }
+    finally {
+      SCROLL_KEEP.depth--;
+      if (outer){
+        var snap = SCROLL_KEEP.snap; SCROLL_KEEP.snap = null;
+        scrollRestore(snap);
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ if (SCROLL_KEEP.depth === 0) scrollRestore(snap); });
+      }
+    }
+  };
+}
+["renderAll","renderGM","renderHeader","renderCharacter","renderLog","renderSkills","renderRolls","renderAttacks","renderConditions","renderClass","renderBondx","renderBondxAndTabs","renderSpells","renderEquipment","renderNotes"].forEach(function(n){
+  try { var f = eval(n); if (typeof f === "function") eval(n + " = scrollKeepWrap(f)"); } catch(e){}
+});
+
 function boot(){
   load();
   SHEET_BOOTED = true;
