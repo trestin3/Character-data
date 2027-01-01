@@ -422,6 +422,125 @@ input[type=checkbox]:checked{outline:1px solid var(--accent-ring);outline-offset
  #gmMapping td{grid-template-columns:minmax(0,1fr);gap:2px}
  #gmMapping td:nth-child(3),#gmMapping td.gm-classes{grid-column:1 / -1}
 }
+
+/* Digital and physical dice */
+.dice-entry{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0;max-width:100%;min-width:0}
+.dice-toggle{display:inline-flex;flex-wrap:wrap;gap:0;max-width:100%}
+.dice-toggle button{border-radius:0;font-size:.78rem;padding:4px 8px}
+.dice-toggle button:first-child{border-radius:8px 0 0 8px}
+.dice-toggle button:last-child{border-radius:0 8px 8px 0}
+.dice-toggle button.active{background:color-mix(in srgb,var(--accent) 30%,var(--bg-elev));border-color:var(--accent);color:var(--text);font-weight:600}
+.dice-fields{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;max-width:100%;min-width:0}
+.die-field,.dicerow .die-field{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;font-size:.7rem;text-transform:none;letter-spacing:0;color:var(--text-muted);min-height:0}
+.die-input,.dicerow input.die-input{width:62px;max-width:62px;text-align:center;padding:5px 3px;font-size:16px;box-sizing:border-box}
+.die-input[aria-invalid=true]{border-color:#f87171;outline:1px solid #f87171}
+.die-extra-label{flex-basis:100%;font-size:.75rem;color:var(--warn,#fbbf24)}
+.dice-error{flex-basis:100%;color:#fca5a5;font-size:.8rem;overflow-wrap:anywhere}
+.dice-error:empty{display:none}
+.dice-pref{margin:8px 0}
+.dice-sub{flex-basis:100%;max-width:100%;min-width:0}
+.dice-digital-note{font-size:.78rem}
+.entered-tag{font-size:.68rem;padding:0 6px}
+@media (pointer:coarse),(max-width:480px){
+ .dice-toggle button{min-height:38px}
+ .die-input,.dicerow input.die-input{width:56px;max-width:56px;min-height:40px}
+}
+
+.ablgen-manual-row{border-top:1px solid var(--border);padding:8px 0}
+.ablgen-manual-die{display:inline-flex;align-items:flex-end;flex-wrap:wrap;gap:4px;max-width:100%}
+
+.spell-reference{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.spell-ref-card{display:flex;flex-direction:column;gap:8px;padding:14px;margin:0;min-width:0;overflow-wrap:anywhere}
+.spell-ref-title{font-size:1.1rem;font-weight:600;cursor:pointer}
+.spell-ref-title .sn{font-weight:400;color:var(--text-muted);margin-top:2px}
+[data-spell-title]{cursor:pointer}
+.spell-ref-effect{line-height:1.45;flex:0 0 auto}
+.spell-ref-card .spell-select{gap:6px}
+.spell-expansion{display:contents}
+.spell-select button,.spell-expand{min-height:40px}
+.spell-view-controls{margin-top:10px}
+.spell-view-controls button.active,.spell-select button.active{background:color-mix(in srgb,var(--accent) 28%,var(--bg-elev));border-color:var(--accent);font-weight:600}
+.spell-detail-body{flex-basis:100%;width:100%;min-width:0}
+.spell-details{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:6px 12px;margin:8px 0 0;padding:10px 0 0;border-top:1px solid var(--border)}
+.spell-details dt{font-weight:600;color:var(--text-muted);font-size:.82rem}
+.spell-details dd{margin:0;overflow-wrap:anywhere}
+.prepared-spells{margin-bottom:14px}
+#prepared-attacks{margin-top:14px}
+.prepared-spell{display:block;border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:10px;min-width:0;overflow-wrap:anywhere}
+.prepared-spell .dice-sub+.dice-sub{margin-top:8px}
+.prepared-spell input,.prepared-spell select{max-width:100%;box-sizing:border-box}
+.prepared-spell .spell-ac{width:95px}
+.prepared-spell .dmodes{display:inline-flex;flex-wrap:wrap;gap:4px}
+.prepared-spell .dmode.active{background:color-mix(in srgb,var(--accent) 24%,var(--bg-elev))}
+.spell-offer{margin-top:6px;padding:8px;border:1px solid var(--accent);border-radius:8px}
+@media(max-width:600px){
+ .spell-reference{grid-template-columns:minmax(0,1fr)}
+ .spell-details{grid-template-columns:minmax(0,1fr);gap:1px}
+ .spell-details dd{margin-bottom:7px}
+ .spell-ref-card{padding:11px}
+ .spell-select button{flex:1 1 auto;padding-left:7px;padding-right:7px}
+ .prepared-spells,.spell-library{padding-left:10px;padding-right:10px}
+ .prepared-spell{padding:8px}
+ .prepared-spell .row{max-width:100%}
+ .prepared-spell .row> *{max-width:100%;min-width:0}
+ .prepared-spell button{min-height:38px}
+}
+
+.skill-limit{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:0 0 10px;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.skill-limit-warning{color:#fca5a5;font-weight:600;margin-top:4px}
+#panel-skills input[data-save]:disabled,#panel-skills input[data-skill]:disabled,#panel-skills input[data-expert]:disabled{opacity:.35;cursor:not-allowed}
+
+@media (pointer:coarse),(max-width:900px){
+ html body .dice-toggle button,
+ html body [data-dice-action],
+ html body [data-ability-hit-toggle],
+ html body [data-hp-digital],
+ html body .prepared-spell button,
+ html body .prepared-spell select,
+ html body .prepared-spell input:not([type=checkbox]),
+ html body .spell-view-controls button,
+ html body .spell-select button,
+ html body .spell-expand,
+ html body input.die-input,
+ html body #gmSaveBonus,
+ html body #gmSaveNote,
+ html body #gmSkillBonus,
+ html body #gmSkillNote{
+   min-height:40px;box-sizing:border-box;
+ }
+ html body .prepared-spell label,
+ html body .dice-entry label:has(input[type=checkbox]){min-height:40px}
+ html body [data-ability-crit]{width:22px;height:22px}
+ html body .dicerow .dice-entry label:has([data-ability-crit]),
+ html body .dicerow .dice-sub [data-ability-crit].x{min-height:40px}
+}
+
+.character-note{border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.character-note[hidden]{display:none}
+.character-note-head{display:flex;gap:8px;align-items:flex-end}
+.character-note-title{flex:1;min-width:0}
+.character-note input,.character-note textarea{width:100%;box-sizing:border-box}
+.dictation-field{display:inline-flex;align-items:flex-start;gap:4px;max-width:100%;min-width:0;vertical-align:middle;box-sizing:border-box}
+.dictation-field.dictation-block{display:flex;width:100%}
+.dictation-field>input,.dictation-field>textarea{flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box}
+.dictation-field>textarea{width:100%}
+html body button.dictation-mic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;box-sizing:border-box}
+html body button.dictation-mic.listening{background:#7f1d1d;border-color:#f87171;color:#fff;box-shadow:0 0 0 2px rgba(248,113,113,.35)}
+#dictationStatus{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10000;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;border:1px solid var(--border-bright);border-radius:12px;background:var(--bg-elev,#101827);color:var(--text,#f8fafc);box-shadow:0 6px 24px rgba(0,0,0,.4);overflow-wrap:anywhere}
+#dictationStatus[hidden]{display:none}
+#dictationStatus.listening{border-color:#f87171}
+#dictationStop[hidden]{display:none}
+@media(pointer:coarse),(max-width:900px){
+ html body button.dictation-mic{flex-basis:42px;width:42px;min-width:42px;height:42px;min-height:42px}
+ html body #dictationStop{min-height:42px;min-width:60px}
+}
+@media print{.dictation-field{display:inline;width:auto}.dictation-mic,#dictationStatus{display:none!important}}
+
+.spell-ref-card>.note{flex:1 0 auto}
+@media(pointer:coarse),(max-width:900px){
+ html body .dicerow input[type=checkbox][data-ability-crit],
+ html body .prepared-spell input[type=checkbox][data-sp-crit]{width:40px;height:40px;min-width:40px;min-height:40px;flex:none;box-sizing:border-box}
+}
 </style>
 </head>
 <body>
@@ -1583,7 +1702,9 @@ function abilityGeneratorHTML(){
   var g = storedAbilityRolls();
   var h = '<section class="ablgen" id="abilityGenerator" aria-label="Ability score generator"><h3>Generate Ability Scores</h3>' +
     '<p class="note">Roll 5d6. Any die showing 1 or 2 is rerolled until it shows 3 or higher. Drop the two lowest dice and add the remaining three. Repeat for all six scores.</p>';
-  if (!g) return h + '<div class="row ablgen-actions"><button type="button" class="primary" id="ablGenRoll">Roll ability scores</button></div></section>';
+  h += '<div class="dice-entry noprint" data-dgroup="ability-generator" data-fallback="digital" data-mode="' + diceMode("ability-generator","digital") + '">' + diceToggleHTML("ability-generator","digital") + '<div class="dice-error" data-dice-error role="alert"></div></div>';
+  if (diceManual("ability-generator","digital")) h += abilityManualHTML();
+  if (!g) return h + (diceManual("ability-generator","digital") ? "" : '<div class="row ablgen-actions"><button type="button" class="primary" id="ablGenRoll">Roll ability scores</button></div>') + "</section>";
   h += '<p class="note">Struck-through dice were rerolled. Assign each result to a different ability.</p><div class="ablgen-results">';
   g.results.forEach(function(r, i){
     var assigned = abilityAssignedTo(g, i);
@@ -1601,7 +1722,7 @@ function abilityGeneratorHTML(){
   var complete = abilityRollsComplete(g);
   h += '</div><div class="row ablgen-actions">' +
     '<button type="button" class="primary" id="ablGenApply"' + (complete && !g.applied ? "" : " disabled") + ">Apply to base scores</button>" +
-    '<button type="button" id="ablGenReroll">Reroll all</button></div>' +
+    (diceManual("ability-generator","digital") ? "" : '<button type="button" id="ablGenReroll">Reroll all</button>') + "</div>" +
     '<p class="note" id="ablGenStatus" role="status">' +
     (g.applied ? "Applied to base scores. Any applied Ability Score Increase is added on top." :
       complete ? "All six results are assigned. Apply them to your base scores." :
@@ -1609,20 +1730,71 @@ function abilityGeneratorHTML(){
     "</p></section>";
   return h;
 }
+function abilityManualDraft(){
+  var u=diceUI();
+  if(!u.misc.has("abilityManual")){
+    var a=[];
+    for(var i=0;i<6;i++){var d=[];for(var j=0;j<5;j++)d.push([""]);a.push(d);}
+    u.misc.set("abilityManual",a);
+  }
+  return u.misc.get("abilityManual");
+}
+function abilityManualDieHTML(i,j){
+  var chain=abilityManualDraft()[i][j];
+  return '<div class="ablgen-manual-die" data-am-die="'+i+':'+j+'">' + chain.map(function(v,k){
+    var low=/^[12]$/.test(String(v).trim());
+    return (k?'<span aria-hidden="true">→</span>':'') + '<label class="die-field"><span>' + (k?"Reroll d6":"d6") + '</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="die-input" data-am="'+i+':'+j+':'+k+'" aria-label="Score '+(i+1)+", die "+(j+1)+(k?", reroll "+k:"")+' (1–6)" placeholder="1–6" value="'+esc(v)+'"></label>' +
+      (low && k===chain.length-1 ? "" : "");
+  }).join("") + (function(){
+    var last=String(chain[chain.length-1]).trim();
+    return last==="1"||last==="2"?'<span class="small">Reroll needed</span>':"";
+  })() + "</div>";
+}
+function abilityManualHTML(){
+  return '<div id="ablGenManual" class="noprint">' + abilityManualDraft().map(function(row,i){
+    return '<div class="ablgen-manual-row"><strong class="small">Score '+(i+1)+'</strong><div class="dice-fields">' + row.map(function(d,j){return abilityManualDieHTML(i,j);}).join("") + "</div></div>";
+  }).join("") + '<div class="dice-error" id="ablGenManualError" role="alert"></div><div class="row ablgen-actions"><button type="button" class="primary" id="ablGenManualSave">Use entered ability rolls</button></div></div>';
+}
+function abilityManualCollect(){
+  var draft=abilityManualDraft(), results=[], error="";
+  draft.forEach(function(row,i){
+    var dice=[],rerolls=[];
+    row.forEach(function(chain,j){
+      var values=[];
+      chain.forEach(function(v,k){
+        var c=diceCheck(v,6);
+        if(!c.ok && !error) error="Score "+(i+1)+", die "+(j+1)+(k?" reroll":"")+": "+c.error;
+        if(c.ok)values.push(c.value);
+      });
+      if(values.length){
+        var last=values[values.length-1];
+        if(last<=2 && !error)error="Score "+(i+1)+", die "+(j+1)+": enter a reroll for the "+last+".";
+        dice.push(last);
+        rerolls.push(values.slice(0,-1));
+      }
+    });
+    var r=abilityRollBreakdown(dice);r.rerolls=rerolls;results.push(r);
+  });
+  if(error)return {ok:false,error:error};
+  return {ok:true,value:{results:results,assignments:{str:"",dex:"",con:"",int:"",wis:"",cha:""},applied:false,everApplied:false}};
+}
 function refreshAbilityGenerator(){
   var el = $("#abilityGenerator");
   if (!el) return;
+  var snap = scrollSnapshot();
   el.outerHTML = abilityGeneratorHTML();
   bindAbilityGenerator($("#panel-character"));
+  scrollRestore(snap);
 }
 function bindAbilityGenerator(root){
   var box = $("#abilityGenerator", root);
   if (!box) return;
-  var roll = function(){
+  var roll = function(manualSet){
+    manualSet = manualSet && manualSet.results ? manualSet : null;
     var p = P(), old = storedAbilityRolls();
     var previouslyApplied = !!(old && (old.applied || old.everApplied));
     if (previouslyApplied && !window.confirm("You have already applied generated ability scores. Reroll all six scores? Your current base scores will stay the same until you apply the new set.")) return;
-    var g = generateAbilityRolls();
+    var g = manualSet || generateAbilityRolls();
     g.everApplied = previouslyApplied;
     p.abilityRolls = g;
     var log = '<div class="ablgen-log">' + g.results.map(function(r, i){
@@ -1632,13 +1804,53 @@ function bindAbilityGenerator(root){
       }).join(", ");
       return "<div>Roll " + (i + 1) + ": [" + dice + "] = <strong>" + r.total + "</strong></div>";
     }).join("") + "</div>";
-    logRoll("Ability scores", log);
+    withRollLog({manual:!!manualSet},function(){logRoll("Ability scores", log);});
+    if(manualSet)diceUI().misc.delete("abilityManual");
     saveNow();
     refreshAbilityGenerator();
     var next = $("#ablGenReroll"); if (next) next.focus({preventScroll:true});
   };
-  var b = $("#ablGenRoll", box); if (b) b.addEventListener("click", roll);
-  b = $("#ablGenReroll", box); if (b) b.addEventListener("click", roll);
+  var b = $("#ablGenRoll", box); if (b) b.addEventListener("click", function(){roll();});
+  b = $("#ablGenReroll", box); if (b) b.addEventListener("click", function(){roll();});
+  var genGroup=$('[data-dgroup="ability-generator"]',box);
+  if(genGroup)genGroup._diceCustom=function(){refreshAbilityGenerator();};
+  var manualBox=$("#ablGenManual",box);
+  if(manualBox){
+    manualBox.addEventListener("input",function(ev){
+      var inp=ev.target;
+      if(!inp.matches || !inp.matches("[data-am]"))return;
+      var xy=inp.getAttribute("data-am").split(":").map(Number),i=xy[0],j=xy[1],k=xy[2];
+      var chain=abilityManualDraft()[i][j],v=inp.value;
+      var cell=inp.closest("[data-am-die]");
+      // Remove subsequent rerolls if an earlier die changes.
+      if(chain[k]!==v){
+        chain[k]=v;
+        chain.splice(k+1);
+        var n=cell;
+        var labels=$all(".die-field",cell);
+        for(var z=labels.length-1;z>k;z--){
+          var prev=labels[z].previousElementSibling;
+          if(prev && prev.getAttribute("aria-hidden")==="true")prev.remove();
+          labels[z].remove();
+        }
+      }
+      var c=diceCheck(v,6);
+      inp.setAttribute("aria-invalid",v.trim()!==""&&!c.ok?"true":"false");
+      $all(":scope > span.small",cell).forEach(function(x){x.remove();});
+      if(c.ok && c.value<=2 && chain.length===k+1){
+        chain.push("");
+        cell.insertAdjacentHTML("beforeend",'<span aria-hidden="true">→</span><label class="die-field"><span>Reroll d6</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="die-input" data-am="'+i+":"+j+":"+(k+1)+'" aria-label="Score '+(i+1)+", die "+(j+1)+", reroll "+(k+1)+' (1–6)" placeholder="1–6" value=""></label>');
+      }
+      var err=$("#ablGenManualError");
+      if(err)err.textContent=v.trim()!==""&&!c.ok?c.error:"";
+    });
+    $("#ablGenManualSave",box).addEventListener("click",function(){
+      var got=abilityManualCollect();
+      if(!got.ok){$("#ablGenManualError").textContent=got.error;return;}
+      $("#ablGenManualError").textContent="";
+      roll(got.value);
+    });
+  }
   $all("[data-ablgen-assign]", box).forEach(function(sel){
     sel.addEventListener("change", function(){
       var g = storedAbilityRolls(); if (!g) return;
@@ -1737,12 +1949,13 @@ function renderCharacter(){
     '<label class="f">Healing<input type="number" min="0" id="hpHeal"></label><button class="small" data-act="applyHeal">Apply healing</button>' +
     "</div>" +
     '<p class="note">Hit Die ' + esc(hdString()) + (currentClass() ? "" : " (no class chosen: d8 assumed)") + ". Level 1: " + hp.die + " + Con (" + C.fmt(mod("con")) + "). Later levels: fixed " + hp.fixed + " + Con, or an entered roll + Con (minimum 1 per level).</p>" +
-    '<div class="tablewrap"><table><thead><tr><th>Level</th><th>Method</th><th>Roll</th><th class="num">HP gained</th></tr></thead><tbody>';
+    ' ' + (level() > 1 ? '<div class="dice-entry noprint" data-dgroup="hp-levels" data-fallback="manual" data-mode="' + diceMode("hp-levels","manual") + '">' + diceToggleHTML("hp-levels","manual") + '<span class="note">Hit Point rolls per level</span><div class="dice-error" data-dice-error role="alert"></div></div>' : '') + '<div class="tablewrap"><table><thead><tr><th>Level</th><th>Method</th><th>Roll</th><th class="num">HP gained</th></tr></thead><tbody>';
   for (var lv = 2; lv <= level(); lv++){
     var r = p.hpRows.filter(function(x){ return Number(x.level) === lv; })[0] || {mode:"fixed", roll:""};
     var gain = hp.parts.filter(function(x){ return x.level === lv; })[0];
     h += "<tr><td>" + lv + '</td><td><select data-hp-mode="' + lv + '">' + opt("fixed", "Fixed (" + hp.fixed + ")", r.mode) + opt("roll", "Rolled", r.mode) + "</select></td>" +
-      '<td><input type="number" min="1" max="' + hp.die + '" data-hp-roll="' + lv + '" value="' + esc(r.roll) + '"' + (r.mode === "roll" ? "" : " disabled") + "></td>" +
+      '<td><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="die-input" data-hp-roll="' + lv + '" aria-label="Level ' + lv + ' hit point roll (1–' + hp.die + ')" value="' + esc(r.roll) + '"' + (r.mode === "roll" ? "" : " disabled") + (diceManual("hp-levels","manual") ? "" : ' style="display:none"') + ">" +
+      '<button type="button" class="small noprint" data-hp-digital="' + lv + '"' + (r.mode === "roll" ? "" : " disabled") + (diceManual("hp-levels","manual") ? ' style="display:none"' : "") + ">Roll d" + hp.die + "</button><div class='dice-error' data-hp-error='" + lv + "' role='alert'></div></td>" +
       '<td class="num">' + (gain ? gain.gain : "") + "</td></tr>";
   }
   h += "</tbody></table></div>";
@@ -1750,13 +1963,17 @@ function renderCharacter(){
   h += '<div class="row" style="margin-top:8px"><span>Hit Dice: ' + esc(hdString()) + " · </span><span class=\"dots\">";
   for (var i = 0; i < hdTotal; i++) h += '<button class="dot' + (i < hdTotal - spent ? " on" : "") + '" data-hd="' + i + '" title="Toggle spent Hit Dice"></button>';
   h += "</span><span class=\"note\">" + (hdTotal - spent) + " of " + hdTotal + " remaining</span></div>";
+  h += '<div class="noprint" id="spendHitDie"><div class="row"><strong class="small">Spend a Hit Die</strong><button type="button" class="small" id="hdGo"' + diceActionAttrs("hitdie","Roll Hit Die","Resolve Hit Die") + ((hdTotal-spent)<=0 ? " disabled" : "") + ">" + diceActionLabel("hitdie","Roll Hit Die","Resolve Hit Die","manual") + '</button></div>' +
+    diceGroupHTML("hitdie","manual",[{sides:hp.die,id:"hd"}]) +
+    '<div class="small" id="hdOut" role="status">' + esc(diceUI().misc.get("hdOut") || "") + "</div></div>";
   // death saves
   var ds = S.system.attributes.death;
   h += '<div class="row" style="margin-top:10px"><span>Death saves · successes</span><span class="dots">';
   for (i = 0; i < 3; i++) h += '<button class="dot' + (i < ds.success ? " on" : "") + '" data-ds="success" data-i="' + (i + 1) + '"></button>';
   h += '</span><span>failures</span><span class="dots">';
   for (i = 0; i < 3; i++) h += '<button class="dot fail' + (i < ds.failure ? " on" : "") + '" data-ds="failure" data-i="' + (i + 1) + '"></button>';
-  h += '</span><label class="f">Roll<input type="number" min="1" max="20" id="dsRoll"></label><button class="small" data-act="dsRoll">Resolve death save</button><span id="dsOut" class="small"></span></div>' +
+  h += '</span><button class="small" data-act="dsRoll"' + diceActionAttrs("death","Roll death save","Resolve death save") + ">" + diceActionLabel("death","Roll death save","Resolve death save","manual") + '</button><span id="dsOut" class="small">' + esc(diceUI().misc.get("dsOut") || "") + '</span></div>' +
+    diceGroupHTML("death","manual",[{sides:20,id:"d20-1",label:"d20",attrs:'id="dsRoll"'}]) +
     '<p class="note">Death save: 10 or higher succeeds. A natural 1 counts as two failures; a natural 20 regains 1 HP. Three successes: stable. Three failures: death.</p></div>';
 
   h += '<div class="card"><h2>Armor Class</h2><div class="row">' +
@@ -1847,7 +2064,60 @@ function renderCharacter(){
     save(); renderAll();
   });
   $all("[data-hp-mode]", root).forEach(function(sel){ sel.addEventListener("change", function(){ setHpRow(Number(sel.getAttribute("data-hp-mode")), {mode: sel.value}); }); });
-  $all("[data-hp-roll]", root).forEach(function(inp){ inp.addEventListener("change", function(){ setHpRow(Number(inp.getAttribute("data-hp-roll")), {roll: inp.value === "" ? "" : Number(inp.value)}); }); });
+  var hpSides=hp.die;
+  diceBind(root,"hitdie",function(){return [{sides:hpSides,id:"hd"}];});
+  var hpGroup=diceFind("hp-levels");
+  if(hpGroup) hpGroup._diceCustom=function(){
+    var manual=diceManual("hp-levels","manual");
+    hpGroup.setAttribute("data-mode",manual?"manual":"digital");
+    $all("[data-dice-choice]",hpGroup).forEach(function(b){
+      var on=(b.getAttribute("data-dice-choice")==="manual")===manual;
+      b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false");
+    });
+    $all("[data-hp-roll]",root).forEach(function(x){x.style.display=manual?"":"none";});
+    $all("[data-hp-digital]",root).forEach(function(x){x.style.display=manual?"none":"";});
+  };
+  $all("[data-hp-roll]",root).forEach(function(inp){
+    var lv=Number(inp.getAttribute("data-hp-roll"));
+    var err=$('[data-hp-error="'+lv+'"]',root);
+    inp.addEventListener("input",function(){
+      if(inp.value.trim()===""){if(err)err.textContent="";inp.setAttribute("aria-invalid","false");return;}
+      var c=diceCheck(inp.value,hpSides);
+      inp.setAttribute("aria-invalid",c.ok?"false":"true");
+      if(err)err.textContent=c.ok?"":c.error;
+    });
+    inp.addEventListener("change",function(){
+      if(inp.value.trim()===""){setHpRow(lv,{roll:""});return;}
+      var c=diceCheck(inp.value,hpSides);
+      if(!c.ok){inp.setAttribute("aria-invalid","true");if(err)err.textContent=c.error;return;}
+      var existing=P().hpRows.filter(function(x){return Number(x.level)===lv;})[0];
+      if(!existing || Number(existing.roll)!==c.value || existing.roll===""){
+        setHpRow(lv,{roll:c.value});
+        withRollLog({manual:true},function(){logRoll("Level "+lv+" Hit Points","d"+hpSides+" "+c.value+" "+C.fmt(mod("con"))+" Con");});
+      }
+    });
+  });
+  $all("[data-hp-digital]",root).forEach(function(b){b.addEventListener("click",function(){
+    var lv=Number(b.getAttribute("data-hp-digital")), v=diceRandom(hpSides);
+    setHpRow(lv,{roll:v});
+    withRollLog({manual:false},function(){logRoll("Level "+lv+" Hit Points","d"+hpSides+" "+v+" "+C.fmt(mod("con"))+" Con");});
+  });});
+  var hdGo=$("#hdGo",root);
+  if(hdGo)hdGo.addEventListener("click",function(){
+    if(num(P().hdSpent)>=level()){diceError("hitdie","No Hit Dice remaining.");return;}
+    var hpNow=hpInfo();
+    var got=diceCollect("hitdie",[{sides:hpNow.die,id:"hd"}],"manual");
+    if(!got.ok)return;
+    var heal=Math.max(0,got.values[0]+mod("con"));
+    var cur=hpA.value===null||hpA.value===undefined?hpNow.max:Number(hpA.value);
+    hpA.value=Math.min(hpNow.max,cur+heal);
+    P().hdSpent=num(P().hdSpent)+1;
+    var msg="d"+hpNow.die+" "+got.values[0]+" "+C.fmt(mod("con"))+" Con → regain "+Math.max(0,hpA.value-cur)+" HP.";
+    diceUI().misc.set("hdOut",msg);
+    withRollLog({manual:got.manual},function(){logRoll("Hit Die",esc(msg));});
+    save();renderAll();
+  });
+  diceBind(root,"death",function(){return [{sides:20,id:"d20-1",label:"d20",attrs:'id="dsRoll"'}];});
   $all("[data-hd]", root).forEach(function(btn){ btn.addEventListener("click", function(){
     var idx = Number(btn.getAttribute("data-hd")); var remaining = hdTotal - num(p.hdSpent);
     p.hdSpent = idx < remaining ? hdTotal - idx : hdTotal - idx - 1; save(); renderAll();
@@ -1857,7 +2127,9 @@ function renderCharacter(){
     ds[k] = ds[k] === i ? i - 1 : i; save(); renderAll();
   }); });
   $('[data-act="dsRoll"]', root).addEventListener("click", function(){
-    var r = Number($("#dsRoll").value); if (!r) return;
+    var got = diceCollect("death",[{sides:20,id:"d20-1",label:"d20",attrs:'id="dsRoll"'}],"manual");
+    if(!got.ok)return;
+    var r = got.values[0];
     var msg;
     if (r === 20){ hpA.value = 1; ds.success = 0; ds.failure = 0; msg = "Natural 20: regain 1 HP."; }
     else if (r === 1){ ds.failure = Math.min(3, ds.failure + 2); msg = "Natural 1: two failures."; }
@@ -1865,7 +2137,8 @@ function renderCharacter(){
     else { ds.failure = Math.min(3, ds.failure + 1); msg = "Failure."; }
     if (ds.success >= 3) msg += " Three successes: stable.";
     if (ds.failure >= 3) msg += " Three failures: the character dies.";
-    logRoll("Death save", "d20 " + r + " → " + msg);
+    withRollLog({manual:got.manual},function(){logRoll("Death save", "d20 " + r + " → " + msg);});
+    diceUI().misc.set("dsOut",msg);
     save(); renderAll();
     var o = $("#dsOut"); if (o) o.textContent = msg;
   });
@@ -1879,11 +2152,244 @@ function setHpRow(lv, patch){
 }
 
 
+/* ===================== digital and physical dice ===================== */
+var DICE_UI = {owner:null};
+function diceUI(){
+  if (DICE_UI.owner !== P()) DICE_UI = {owner:P(), modes:new Map(), vals:new Map(), crit:new Map(), misc:new Map()};
+  return DICE_UI;
+}
+function diceMode(key, fallback){
+  var u = diceUI();
+  if (u.modes.has(key)) return u.modes.get(key);
+  var pref = P().diceMode;
+  if (pref === "digital" || pref === "manual") return pref;
+  return fallback || "digital";
+}
+function diceManual(key, fallback){ return diceMode(key, fallback) === "manual"; }
+function diceRandom(sides){ return 1 + Math.floor(Math.random() * sides); }
+function diceCheck(raw, sides){
+  var v = String(raw === null || raw === undefined ? "" : raw).trim();
+  if (v === "") return {ok:false, error:"Enter a whole number from 1 to " + sides + " for this d" + sides + "."};
+  if (!/^[0-9]+$/.test(v)) return {ok:false, error:"A d" + sides + " only accepts a whole number from 1 to " + sides + ". \"" + v + "\" is not valid."};
+  var n = Number(v);
+  if (!Number.isSafeInteger(n) || n < 1 || n > sides) return {ok:false, error:"A d" + sides + " shows 1 to " + sides + ". \"" + v + "\" is out of range."};
+  return {ok:true, value:n};
+}
+function diceFind(key){
+  return document.querySelector('[data-dgroup="' + CSS.escape(key) + '"]');
+}
+function diceError(key, msg){
+  var g = typeof key === "string" ? diceFind(key) : key;
+  if (!g) return;
+  var e = $("[data-dice-error]", g);
+  if (e) e.textContent = msg || "";
+}
+function diceToggleHTML(key, fallback){
+  var m = diceMode(key, fallback);
+  return '<div class="dice-toggle" role="group" aria-label="Dice rolling mode">' +
+    ["digital","manual"].map(function(v){
+      return '<button type="button" class="small' + (m === v ? " active" : "") + '" data-dice-choice="' + v + '" aria-pressed="' + (m === v ? "true" : "false") + '">' +
+        (v === "digital" ? "Roll digitally" : "Enter my roll") + "</button>";
+    }).join("") + "</div>";
+}
+function dieInputHTML(key, idx, sides, label, attrs){
+  var vk = key + "\u001f" + idx;
+  var u = diceUI(), val = u.vals.has(vk) ? u.vals.get(vk) : "";
+  return '<label class="die-field"><span>' + esc(label || ("d" + sides)) + '</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="die-input" data-die="' + esc(vk) + '" data-sides="' + sides + '" aria-label="' + esc((label || ("d" + sides)) + " (1–" + sides + ")") + '" placeholder="1–' + sides + '" value="' + esc(val) + '" ' + (attrs || "") + "></label>";
+}
+function diceSpecs(expr, prefix, critExtra){
+  var s = String(expr === undefined || expr === null ? "" : expr).trim();
+  if (!s) return {ok:true, list:[]};
+  var p = C.parseDiceExpr(s);
+  if (!p.ok) return {ok:false, error:p.error, list:[]};
+  var list = [];
+  p.terms.forEach(function(t){
+    if (t.type !== "dice") return;
+    for (var i = 0; i < t.n; i++) list.push({sides:t.sides, sign:t.sign, id:(prefix || "d") + ":" + t.sides + ":" + list.length, extra:!!critExtra});
+  });
+  return {ok:true, list:list};
+}
+function diceFieldsHTML(key, list){
+  var h = "", shownExtra = false;
+  list.forEach(function(d, i){
+    if (d.extra && !shownExtra){ shownExtra = true; h += '<span class="die-extra-label">Critical hit: extra dice</span>'; }
+    h += dieInputHTML(key, d.id || String(i), d.sides, (d.extra ? "Crit " : "") + (d.label || ("d" + d.sides)), d.attrs || "");
+  });
+  if (!list.length) h += '<span class="note">No dice to enter.</span>';
+  return h;
+}
+/* A self-contained input group. The corresponding section handles the action. */
+function diceGroupHTML(key, fallback, list, before){
+  var m = diceMode(key, fallback);
+  return '<div class="dice-entry noprint" data-dgroup="' + esc(key) + '" data-fallback="' + fallback + '" data-mode="' + m + '">' +
+    diceToggleHTML(key, fallback) + (before || "") +
+    '<div class="dice-fields">' + (m === "manual" ? diceFieldsHTML(key, list || []) : '<span class="note dice-digital-note">' + diceDescribe(list || []) + "</span>") + "</div>" +
+    '<div class="dice-error" data-dice-error role="alert"></div></div>';
+}
+function diceDescribe(list){
+  if (!list.length) return "No dice";
+  var normal = [], extra = [];
+  list.forEach(function(d){ (d.extra ? extra : normal).push(d.sides); });
+  function fmt(a){
+    var order = [], counts = {};
+    a.forEach(function(s){ if (!counts[s]){ counts[s] = 0; order.push(s); } counts[s]++; });
+    return order.map(function(s){ return counts[s] + "d" + s; }).join(" + ");
+  }
+  return "Rolls " + fmt(normal) + (extra.length ? " + critical " + fmt(extra) : "");
+}
+function diceDraw(key, list, root){
+  var g = root ? $('[data-dgroup="' + CSS.escape(key) + '"]', root) : diceFind(key);
+  if (!g) return;
+  var fallback = g.getAttribute("data-fallback") || "digital";
+  var m = diceMode(key, fallback);
+  g.setAttribute("data-mode", m);
+  $all("[data-dice-choice]", g).forEach(function(b){
+    var on = b.getAttribute("data-dice-choice") === m;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var f = $(".dice-fields", g);
+  if (f) f.innerHTML = m === "manual" ? diceFieldsHTML(key, list || []) : '<span class="note dice-digital-note">' + diceDescribe(list || []) + "</span>";
+  $all("[data-dice-action]", document).forEach(function(b){
+    if (b.getAttribute("data-dice-action") === key) b.textContent = b.getAttribute(m === "manual" ? "data-man" : "data-dig");
+  });
+}
+function diceBind(root, key, provider){
+  var g = $('[data-dgroup="' + CSS.escape(key) + '"]', root || document);
+  if (!g) return null;
+  g._diceProvider = provider;
+  return g;
+}
+function diceRefresh(key){
+  var g = diceFind(key);
+  if (!g) return;
+  if (g._diceCustom){ g._diceCustom(); return; }
+  if (g._diceProvider){
+    var p = g._diceProvider();
+    var list = Array.isArray(p) ? p : (p && p.list) || [];
+    diceDraw(key, list);
+    diceError(g, p && !Array.isArray(p) && p.error ? p.error : "");
+  } else diceDraw(key, []);
+}
+function diceActionAttrs(key, digital, manual, fallback){
+  return ' data-dice-action="' + esc(key) + '" data-dig="' + esc(digital) + '" data-man="' + esc(manual) + '"';
+}
+function diceActionLabel(key, digital, manual, fallback){
+  return diceManual(key, fallback) ? manual : digital;
+}
+function diceReadElement(inp){
+  var sides = Number(inp.getAttribute("data-sides"));
+  var raw = inp.value;
+  var c = diceCheck(raw, sides);
+  inp.setAttribute("aria-invalid", c.ok ? "false" : "true");
+  return c;
+}
+function diceCollect(key, list, fallback){
+  var manual = diceManual(key, fallback);
+  if (!manual){
+    return {ok:true, manual:false, values:list.map(function(d){ return diceRandom(d.sides); })};
+  }
+  var g = diceFind(key), values = [], errors = [];
+  if (!g) return {ok:false, error:"Dice entry is not available.", manual:true};
+  var inputs = $all("[data-die]", g);
+  // Rebuild if the expression or critical state changed since rendering.
+  var wanted = list.map(function(d, i){ return key + "\u001f" + (d.id || String(i)) + ":" + d.sides; }).join("|");
+  var actual = inputs.map(function(inp){ return inp.getAttribute("data-die") + ":" + inp.getAttribute("data-sides"); }).join("|");
+  if (wanted !== actual){
+    diceDraw(key, list);
+    inputs = $all("[data-die]", g);
+  }
+  inputs.forEach(function(inp, i){
+    var c = diceReadElement(inp);
+    if (c.ok) values.push(c.value);
+    else errors.push("Die " + (i + 1) + ": " + c.error);
+  });
+  var err = errors.length ? errors[0] + (errors.length > 1 ? " (" + (errors.length - 1) + " more invalid or missing)" : "") : "";
+  diceError(g, err);
+  return errors.length ? {ok:false, error:err, manual:true} : {ok:true, values:values, manual:true};
+}
+function diceD20Specs(mode){
+  var a = [{sides:20, id:"d20-1", label:"d20", attrs:'data-d20-index="1"'}];
+  if (mode !== "normal") a.push({sides:20, id:"d20-2", label:"Second d20", attrs:'data-d20-index="2"'});
+  return a;
+}
+var ROLL_LOG_CONTEXT = null;
+function withRollLog(meta, fn){
+  var prev = ROLL_LOG_CONTEXT;
+  ROLL_LOG_CONTEXT = meta;
+  try { return fn(); } finally { ROLL_LOG_CONTEXT = prev; }
+}
+function diceSum(a){ return a.reduce(function(x, y){ return x + y; }, 0); }
+function diceSignedSum(list, values){
+  return list.reduce(function(sum, d, i){ return sum + (d.sign || 1) * values[i]; }, 0);
+}
+function diceRngFor(list, values){
+  var i = 0;
+  return function(){
+    var d = list[i];
+    if (!d) return Math.random();
+    var v = values[i++];
+    return (v - 1 + 0.5) / d.sides;
+  };
+}
+
+document.addEventListener("click", function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest("[data-dice-choice]") : null;
+  if (!b) return;
+  var g = b.closest("[data-dgroup]");
+  if (!g) return;
+  var key = g.getAttribute("data-dgroup");
+  var snap = typeof scrollSnapshot === "function" ? scrollSnapshot() : null;
+  diceUI().modes.set(key, b.getAttribute("data-dice-choice"));
+  diceRefresh(key);
+  diceError(key, "");
+  if (snap) scrollRestore(snap);
+});
+document.addEventListener("input", function(ev){
+  var inp = ev.target;
+  if (!inp || !inp.matches || !inp.matches("[data-die]")) return;
+  diceUI().vals.set(inp.getAttribute("data-die"), inp.value);
+  var g = inp.closest("[data-dgroup]");
+  if (!g) return;
+  if (String(inp.value).trim() === ""){
+    inp.setAttribute("aria-invalid", "false");
+  } else diceReadElement(inp);
+  var bad = [];
+  $all("[data-die]", g).forEach(function(x){
+    if (String(x.value).trim() !== ""){
+      var c = diceCheck(x.value, Number(x.getAttribute("data-sides")));
+      if (!c.ok) bad.push(c.error);
+    }
+  });
+  diceError(g, bad.length ? bad[0] : "");
+});
+document.addEventListener("change", function(ev){
+  var sel = ev.target;
+  if (sel && sel.matches && sel.matches("[data-die]")) diceUI().vals.set(sel.getAttribute("data-die"), sel.value);
+  if (!sel || !sel.matches || !sel.matches("[data-dice-pref]")) return;
+  if (sel.value === "digital" || sel.value === "manual") P().diceMode = sel.value;
+  else delete P().diceMode;
+  diceUI().modes.clear();
+  save();
+  renderAll();
+});
+function dicePreferenceHTML(){
+  var v = P().diceMode || "";
+  return '<div class="dice-pref noprint"><label class="f">Default dice mode for this character<select data-dice-pref>' +
+    opt("", "Usual mode for each section", v) + opt("digital","Roll digitally",v) + opt("manual","Enter my roll",v) +
+    "</select></label></div>";
+}
+
 /* ===================== roll log ===================== */
 function logRoll(kind, text, bondx){
   var p = P();
   var entry = {t: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}), kind: kind, text: text};
   if (bondx) entry.bondx = true;
+  if (ROLL_LOG_CONTEXT){
+    if (ROLL_LOG_CONTEXT.manual) entry.entered = true;
+    else entry.source = "digital";
+    if (ROLL_LOG_CONTEXT.crit) entry.crit = true;
+  }
   p.log.unshift(entry);
   p.log = p.log.slice(0, 40);
   save();
@@ -1893,37 +2399,97 @@ function renderLog(){
   var el = $("#rollLog"); if (!el) return;
   var p = P();
   var visibleLog = p.log.filter(function(l){ if (bondxAccessible()) return true; return !(l.bondx || l.kind === "{{W:u}} age roll" || l.kind === "{{W:u}} breath"); });
-  el.innerHTML = visibleLog.length ? visibleLog.map(function(l){ return "<div><span class=\"muted\">" + esc(l.t) + "</span> <strong class=\"dmg-plain\">" + esc(l.kind) + "</strong> · " + l.text + "</div>"; }).join("") : '<div class="muted">No rolls yet.</div>';
+  el.innerHTML = visibleLog.length ? visibleLog.map(function(l){ return '<div><span class="muted">' + esc(l.t) + '</span> <strong class="dmg-plain">' + esc(l.kind) + '</strong>' + (l.entered ? ' <span class="pill entered-tag">entered</span>' : '') + ' · ' + l.text + (l.crit && !/CRIT|Critical hit/.test(String(l.text)) ? ' <span class="crit">Critical hit</span>' : '') + '</div>'; }).join('') : '<div class="muted">No rolls yet.</div>';
 }
 
 /* ===================== saves & skills ===================== */
+function skillLimitInfo(){
+  var p=P(), lv=level();
+  var t=p.skillTraining && typeof p.skillTraining==="object" ? p.skillTraining : {};
+  var raw=Number(t.bonus);
+  var training=Number.isSafeInteger(raw)&&raw>0?raw:0;
+  var levelBonus=(lv>=10?2:0)+(lv>=20?2:0);
+  var chosen=C.SKILLS.filter(function(s){return skillProfLevel(s[0])>=1;}).length;
+  return {chosen:chosen,limit:4+2+levelBonus+training,levelBonus:levelBonus,training:training,note:typeof t.note==="string"?t.note:""};
+}
+function skillLimitHTML(){
+  var x=skillLimitInfo();
+  var h='<div id="skillLimit" class="skill-limit" aria-live="polite"><strong id="skillLimitCount">Skills chosen '+x.chosen+' / '+x.limit+'</strong>'+
+    '<div class="small muted">Class 4 + background 2 + level bonus '+x.levelBonus+' + training '+x.training+'</div>';
+  if(x.note)h+='<div class="small muted">Training: '+esc(x.note)+'</div>';
+  if(x.chosen>x.limit)h+='<div id="skillLimitNote" class="skill-limit-warning" role="status">Over the skill limit by '+(x.chosen-x.limit)+'. Your existing skills are kept. Uncheck skills to get back within the limit before choosing more.</div>';
+  else if(x.chosen===x.limit)h+='<div id="skillLimitNote" class="note">Skill limit reached. Uncheck a skill to choose a different one.</div>';
+  h+='<div class="note">Two more skills at level 10 and two more at level 20. Expertise does not use an extra skill.</div></div>';
+  return h;
+}
+function saveLimitInfo(){
+  var t=P().saveBonus && typeof P().saveBonus==="object"?P().saveBonus:{};
+  var raw=Number(t.bonus);
+  var bonus=Number.isSafeInteger(raw)&&raw>0?raw:0;
+  var chosen=ABILS.filter(function(a){return !!S.system.abilities[a].proficient;}).length;
+  return {chosen:chosen,limit:2+bonus,bonus:bonus,note:typeof t.note==="string"?t.note:""};
+}
+function saveLimitHTML(x){
+  var h='<div id="saveLimit" class="skill-limit" aria-live="polite"><strong id="saveLimitCount">Saves chosen '+x.chosen+' / '+x.limit+'</strong>';
+  if(x.bonus)h+='<div class="small muted">Base 2 + bonus saves '+x.bonus+'</div>';
+  if(x.note)h+='<div class="small muted">Bonus saves: '+esc(x.note)+'</div>';
+  if(x.chosen>x.limit)h+='<div id="saveLimitNote" class="skill-limit-warning" role="status">Over the saving throw limit by '+(x.chosen-x.limit)+'. Your existing saves are kept. Uncheck saves to get back within the limit before choosing more.</div>';
+  else if(x.chosen===x.limit)h+='<div id="saveLimitNote" class="note">Saving throw limit reached. Uncheck a save to choose a different one.</div>';
+  return h+'</div>';
+}
 function renderSkills(){
   var ef = effects();
-  var h = '<div class="grid g2"><div class="card"><h2>Saving Throws</h2><div class=\"tablewrap\"><table><thead><tr><th>Prof</th><th>Ability</th><th class="num">Bonus</th></tr></thead><tbody>';
+  var saveCap=saveLimitInfo();
+  var h = '<div class="grid g2"><div class="card"><h2>Saving Throws</h2>' + saveLimitHTML(saveCap) + '<div class=\"tablewrap\"><table><thead><tr><th>Prof</th><th>Ability</th><th class="num">Bonus</th></tr></thead><tbody>';
   ABILS.forEach(function(a){
     var pr = !!S.system.abilities[a].proficient;
-    h += '<tr><td><input type="checkbox" data-save="' + a + '"' + (pr ? " checked" : "") + ' aria-label="' + ABL_NAME[a] + ' save proficiency"></td><td>' + ABL_NAME[a] +
+    h += '<tr><td><input type="checkbox" data-save="' + a + '"' + (pr ? " checked" : "") + (!pr && saveCap.chosen >= saveCap.limit ? " disabled" : "") + ' aria-label="' + ABL_NAME[a] + ' save proficiency"></td><td>' + ABL_NAME[a] +
       (ef.autoFailSaves.indexOf(a) >= 0 ? ' <span class="flag bad">auto-fail</span>' : "") + ((ef.saveDis[a] || []).length ? ' <span class="flag">Disadvantage</span>' : "") +
       '</td><td class="num">' + C.fmt(saveTotal(a)) + "</td></tr>";
   });
   h += '</tbody></table></div><p class="note">Save = ability modifier + proficiency bonus if proficient.</p></div>';
-  h += '<div class="card"><h2>Skills</h2><div class=\"tablewrap\"><table><thead><tr><th>Prof</th><th>Exp</th><th>Skill</th><th>Ability</th><th class="num">Bonus</th><th class="num">Passive</th></tr></thead><tbody>';
+  h += '<div class="card"><h2>Skills</h2>' + skillLimitHTML() + '<div class=\"tablewrap\"><table><thead><tr><th>Prof</th><th>Exp</th><th>Skill</th><th>Ability</th><th class="num">Bonus</th><th class="num">Passive</th></tr></thead><tbody>';
+  var skillCap = skillLimitInfo();
   C.SKILLS.forEach(function(s){
     var v = skillProfLevel(s[0]);
-    h += '<tr><td><input type="checkbox" data-skill="' + s[0] + '"' + (v >= 1 ? " checked" : "") + ' aria-label="' + s[1] + ' proficiency"></td>' +
-      '<td><input type="checkbox" data-expert="' + s[0] + '"' + (v >= 2 ? " checked" : "") + ' aria-label="' + s[1] + ' expertise"></td>' +
+    var blocked = v < 1 && skillCap.chosen >= skillCap.limit ? " disabled" : "";
+    h += '<tr><td><input type="checkbox" data-skill="' + s[0] + '"' + (v >= 1 ? " checked" : "") + blocked + ' aria-label="' + s[1] + ' proficiency"></td>' +
+      '<td><input type="checkbox" data-expert="' + s[0] + '"' + (v >= 2 ? " checked" : "") + blocked + (blocked ? ' title="Expertise adds to an existing skill. Choose a skill first or free up a skill slot."' : '') + ' aria-label="' + s[1] + ' expertise"></td>' +
       "<td>" + s[1] + "</td><td class=\"muted\">" + ABL_NAME[s[2]].slice(0,3) + '</td><td class="num">' + C.fmt(skillTotal(s[0])) + '</td><td class="num">' + (10 + skillTotal(s[0])) + "</td></tr>";
   });
   h += '</tbody></table></div><p class="note">Skill = ability modifier + proficiency bonus (doubled with expertise). Passive = 10 + skill bonus. Passive Perception: <strong>' + passivePerc() + "</strong>.</p></div></div>";
   $("#panel-skills").innerHTML = h;
   var root = $("#panel-skills");
-  $all("[data-save]", root).forEach(function(cb){ cb.addEventListener("change", function(){ S.system.abilities[cb.getAttribute("data-save")].proficient = cb.checked ? 1 : 0; save(); renderAll(); }); });
+  $all("[data-save]", root).forEach(function(cb){ cb.addEventListener("change", function(){
+    var ab=S.system.abilities[cb.getAttribute("data-save")],cap=saveLimitInfo();
+    if(cb.checked && !ab.proficient && cap.chosen>=cap.limit){
+      cb.checked=false;
+      toast("Saving throw limit reached. Uncheck a save first.");
+      renderSkills();
+      return;
+    }
+    ab.proficient=cb.checked?1:0;
+    save();renderAll();
+  }); });
+  function skillPickBlocked(cb, k, v){
+    var cap=skillLimitInfo();
+    if(cb.checked && v < 1 && cap.chosen >= cap.limit){
+      cb.checked=false;
+      toast("Skill limit reached. Uncheck a skill first.");
+      renderSkills();
+      return true;
+    }
+    return false;
+  }
   $all("[data-skill]", root).forEach(function(cb){ cb.addEventListener("change", function(){
     var k = cb.getAttribute("data-skill"); var v = skillProfLevel(k);
+    if(skillPickBlocked(cb,k,v))return;
     S.system.skills[k].value = cb.checked ? (v >= 2 ? 2 : 1) : 0; save(); renderAll();
   }); });
   $all("[data-expert]", root).forEach(function(cb){ cb.addEventListener("change", function(){
-    var k = cb.getAttribute("data-expert"); S.system.skills[k].value = cb.checked ? 2 : (skillProfLevel(k) >= 1 ? 1 : 0);
+    var k = cb.getAttribute("data-expert");
+    if(skillPickBlocked(cb,k,skillProfLevel(k)))return;
+    S.system.skills[k].value = cb.checked ? 2 : (skillProfLevel(k) >= 1 ? 1 : 0);
     if (cb.checked) S.system.skills[k].value = 2;
     save(); renderAll();
   }); });
@@ -1955,30 +2521,31 @@ function renderRolls(){
     (ROLL.kind === "init" ? "" : '<label class="f">' + (ROLL.kind === "skill" ? "Skill" : "Ability") + '<select id="rt">' + rollTargets() + "</select></label>") +
     '<label class="f">Advantage<select id="rm">' + opt("auto","Auto (from conditions)",ROLL.mode) + opt("normal","Normal",ROLL.mode) + opt("adv","Advantage",ROLL.mode) + opt("dis","Disadvantage",ROLL.mode) + "</select></label>" +
     "</div><div class=\"row\" style=\"margin-top:8px\">" +
-    '<label class="f">d20 roll<input type="number" min="1" max="20" id="r1"></label>' +
-    '<label class="f" id="r2wrap">Second d20<input type="number" min="1" max="20" id="r2"></label>' +
     '<label class="f">DC (optional)<input type="number" id="rdc"></label>' +
     '<label class="f">Other modifier<input type="number" id="rx" value="0"></label>' +
-    '<button class="primary" id="rgo">Resolve</button></div>' +
-    '<div class="result" id="rout">Enter the raw d20 result and press Resolve.</div>' +
-    '<p class="note">Bonus applied: <strong id="rbonus"></strong>. Exhaustion subtracts 2 × level from every D20 Test.</p></div>' +
+    '<button class="primary" id="rgo"' + diceActionAttrs("check","Roll","Resolve") + '>' + diceActionLabel("check","Roll","Resolve","manual") + '</button></div>' +
+    diceGroupHTML("check","manual",checkDiceSpecs()) +
+    '<div class="result" id="rout">Roll digitally or enter your d20 result.</div>' +
+    '<p class="note">Bonus applied: <strong id="rbonus"></strong>. Exhaustion subtracts 2 × level from every D20 Test.</p>' + dicePreferenceHTML() + '</div>' +
     '<div class="card"><h2>Roll Log</h2><div class="log" id="rollLog"></div><button class="small noprint" id="clearLog" style="margin-top:8px">Clear log</button></div></div>';
   $("#panel-rolls").innerHTML = h;
   renderLog();
+  diceBind(document,"check",checkDiceSpecs);
   var upd = function(){
     var b = rollBonus();
     $("#rbonus").textContent = b.label + " " + C.fmt(b.bonus);
-    var m = effectiveMode();
-    $("#r2wrap").style.display = m === "normal" ? "none" : "";
+    diceRefresh("check");
   };
   $("#rk").addEventListener("change", function(ev){ ROLL.kind = ev.target.value; renderRolls(); });
   if ($("#rt")) $("#rt").addEventListener("change", function(ev){ if (ROLL.kind === "skill") ROLL.key = ev.target.value; else ROLL.abl = ev.target.value; upd(); });
   $("#rm").addEventListener("change", function(ev){ ROLL.mode = ev.target.value; upd(); });
   $("#rgo").addEventListener("click", function(){
-    var r1 = $("#r1").value; if (r1 === "") return;
     var b = rollBonus();
     var mode = effectiveMode();
-    var res = C.d20Test({roll:r1, roll2:$("#r2").value, mode:mode, bonus: b.bonus + num($("#rx").value), dc: $("#rdc").value, exhaustion: ef.exhaustion});
+    var got = diceCollect("check", checkDiceSpecs(), "manual");
+    if (!got.ok) return;
+    var r1 = got.values[0];
+    var res = C.d20Test({roll:r1, roll2:got.values.length > 1 ? got.values[1] : "", mode:mode, bonus: b.bonus + num($("#rx").value), dc: $("#rdc").value, exhaustion: ef.exhaustion});
     var key = ROLL.kind === "skill" ? ROLL.key : ROLL.abl;
     var autoFail = ROLL.kind === "save" && ef.autoFailSaves.indexOf(ROLL.abl) >= 0;
     var txt = (res.both.length > 1 ? "d20 " + res.both.join(" / ") + " → " + res.used + (mode === "adv" ? " (higher)" : " (lower)") : "d20 " + res.used) +
@@ -1987,11 +2554,19 @@ function renderRolls(){
     else if (autoFail) txt += ' <span class="miss">automatic failure</span>';
     var auto = autoModeFor(ROLL.kind, key);
     if (auto.length) txt += ' <span class="flag">' + (C.combineModes(auto) === "normal" ? "Advantage and Disadvantage cancel" : C.combineModes(auto) === "adv" ? "Advantage from conditions" : "Disadvantage from conditions") + "</span>";
+    if (res.used === 1) txt += ' <span class="miss">Natural 1: possible fumble.</span>';
+    if (got.manual) txt += ' <span class="muted">(entered)</span>';
     $("#rout").innerHTML = "<div>" + esc(b.label) + ": " + txt + "</div>";
-    logRoll(b.label, txt);
+    withRollLog({manual:got.manual}, function(){ logRoll(b.label, txt.replace(' <span class="muted">(entered)</span>', "")); });
   });
   $("#clearLog").addEventListener("click", function(){ P().log = []; save(); renderLog(); });
   upd();
+}
+function checkDiceSpecs(){
+  var a = diceD20Specs(effectiveMode());
+  a[0].attrs += ' id="r1"';
+  if (a[1]) a[1].attrs += ' id="r2"';
+  return a;
 }
 function effectiveMode(){
   var key = ROLL.kind === "skill" ? ROLL.key : ROLL.abl;
@@ -2008,6 +2583,33 @@ function attackStats(at){
   var toHit = m + (at.proficient ? prof() : 0) + num(at.magic);
   return {abl: abl, mod: m, toHit: toHit, dmgBonus: m + num(at.magic), finesse: finesse};
 }
+function attackDiceMode(at){
+  var ef2 = effects(), autoM = [];
+  if (ef2.attackDis.length) autoM.push("dis");
+  if (ef2.attackAdv.length) autoM.push("adv");
+  return C.combineModes([(!at.mode || at.mode === "auto") ? "normal" : at.mode].concat(autoM));
+}
+function attackHitSpecs(at){
+  var a = diceD20Specs(attackDiceMode(at));
+  a[0].attrs += ' data-ar1';
+  if (a[1]) a[1].attrs += ' data-ar2';
+  return a;
+}
+function attackCrit(at){
+  var u = diceUI(), k = String(at.id);
+  if (u.crit.has(k)) return !!u.crit.get(k);
+  return !!(at.last && at.last.crit);
+}
+function attackDamageSpecs(at){
+  var p = diceSpecs(at.damage, "dmg");
+  if (!p.ok) return p;
+  if (attackCrit(at)){
+    var extra = diceSpecs(at.damage, "crit", true);
+    p.list = p.list.concat(extra.list);
+  }
+  return p;
+}
+
 function renderAttacks(){
   var p = P(), ef = effects();
   var h = '<div class="card"><h2>Weapon Attacks</h2><div class="row noprint"><label class="f">Add SRD weapon<select id="wpick">' + opt("","— choose —","") +
@@ -2038,22 +2640,19 @@ function renderAttacks(){
       ef.attackAdv.map(function(x){ return '<span class="flag good">Advantage: ' + esc(x) + "</span>"; }).join("") + "</div>" +
       '<div class="row" style="margin-top:8px">' +
       '<label class="f">Advantage<select data-amode>' + opt("auto", "Auto (from conditions)", at.mode || "auto") + opt("normal","Normal",at.mode) + opt("adv","Advantage",at.mode) + opt("dis","Disadvantage",at.mode) + "</select></label>" +
-      '<label class="f">d20 roll<input type="number" min="1" max="20" data-ar1></label>' +
-      '<label class="f">Second d20<input type="number" min="1" max="20" data-ar2></label>' +
       '<label class="f">Target AC<input type="number" data-aac></label>' +
-      '<button class="primary" data-ago>Resolve attack</button></div>' +
-      '<div class="result" data-aout>' + (at.last ? at.last.html : "Enter the raw d20 and the target AC.") + "</div>" +
+      '<button class="primary" data-ago' + diceActionAttrs("atk:"+at.id,"Roll attack","Resolve attack") + '>' + diceActionLabel("atk:"+at.id,"Roll attack","Resolve attack","manual") + '</button></div>' +
+      diceGroupHTML("atk:"+at.id,"manual",attackHitSpecs(at)) +
+      '<div class="result" data-aout>' + (at.last ? at.last.html : "Roll digitally or enter your d20, and enter the target AC.") + "</div>" +
       '<div class="row" style="margin-top:8px">' +
-      '<label class="f">Damage dice roll<input type="number" min="0" data-admg></label>' +
-      '<label class="f">On a crit<select data-acritmode>' + opt("double","Double the entered dice roll", at.critMode || "double") + opt("extra","Add a separate extra-dice roll", at.critMode) + "</select></label>" +
-      '<label class="f">Extra crit dice<input type="number" min="0" data-aextra></label>' +
-      '<label class="row small"><input type="checkbox" data-acrit' + (at.last && at.last.crit ? " checked" : "") + "> Critical hit</label>" +
+      '<label class="row small"><input type="checkbox" data-acrit' + (attackCrit(at) ? " checked" : "") + "> Critical hit</label>" +
       '<label class="f">Other damage<input type="number" data-aother value="0"></label>' +
-      '<button data-adgo>Resolve damage</button></div>' +
-      '<div class="result" data-adout>Enter the total of the damage dice (not counting modifiers).</div>' +
+      '<button data-adgo' + diceActionAttrs("dmg:"+at.id,"Roll damage","Resolve damage") + '>' + diceActionLabel("dmg:"+at.id,"Roll damage","Resolve damage","manual") + '</button></div>' +
+      diceGroupHTML("dmg:"+at.id,"manual",attackDamageSpecs(at).list) +
+      '<div class="result" data-adout>' + (diceUI().misc.get("dmgout:"+at.id) || "Roll or enter each damage die. Modifiers are added automatically.") + "</div>" +
       "</div>";
   });
-  h += "</div>";
+  h += "</div>" + preparedSpellsHTML("attacks");
   $("#panel-attacks").innerHTML = h;
   var root = $("#panel-attacks");
   $("#wadd").addEventListener("click", function(){
@@ -2073,38 +2672,64 @@ function renderAttacks(){
       save(); renderAttacks();
     }); });
     $('[data-adel]', box).addEventListener("click", function(){ p.attacks = p.attacks.filter(function(x){ return x.id !== at.id; }); save(); renderAttacks(); });
-    $("[data-amode]", box).addEventListener("change", function(ev){ at.mode = ev.target.value; save(); });
-    $("[data-acritmode]", box).addEventListener("change", function(ev){ at.critMode = ev.target.value; save(); });
+    diceBind(box, "atk:"+at.id, function(){ return attackHitSpecs(at); });
+    diceBind(box, "dmg:"+at.id, function(){ return attackDamageSpecs(at); });
+    $("[data-amode]", box).addEventListener("change", function(ev){ at.mode = ev.target.value; save(); diceRefresh("atk:"+at.id); });
+    var critBox = $("[data-acrit]", box);
+    critBox.addEventListener("change", function(){ diceUI().crit.set(String(at.id), critBox.checked); diceRefresh("dmg:"+at.id); });
     $("[data-ago]", box).addEventListener("click", function(){
-      var r1 = $("[data-ar1]", box).value; if (r1 === "") return;
+      var got = diceCollect("atk:"+at.id, attackHitSpecs(at), "manual");
+      if (!got.ok) return;
       var st = attackStats(at);
       var ef2 = effects();
       var autoM = [];
       if (ef2.attackDis.length) autoM.push("dis");
       if (ef2.attackAdv.length) autoM.push("adv");
-      var chosen = $("[data-amode]", box).value;
-      var mode = C.combineModes((chosen === "auto" ? ["normal"] : [chosen]).concat(autoM));
-      var res = C.attackRoll({roll:r1, roll2:$("[data-ar2]", box).value, mode:mode, bonus:st.toHit, ac:$("[data-aac]", box).value, exhaustion: ef2.exhaustion});
-      var label = res.outcome === "crit" ? '<span class="crit">CRITICAL HIT</span> (natural 20 always hits)' : res.outcome === "hit" ? '<span class="hit">HIT</span>' : res.outcome === "miss" ? '<span class="miss">MISS</span>' + (res.used === 1 ? " (natural 1 always misses)" : "") : "enter a target AC";
+      var mode = attackDiceMode(at);
+      var res = C.attackRoll({roll:got.values[0], roll2:got.values.length > 1 ? got.values[1] : "", mode:mode, bonus:st.toHit, ac:$("[data-aac]", box).value, exhaustion: ef2.exhaustion});
+      var label = res.outcome === "crit" ? '<span class="crit">CRITICAL HIT</span> (natural 20 always hits)' : res.outcome === "hit" ? '<span class="hit">HIT</span>' : res.outcome === "miss" ? '<span class="miss">MISS</span>' + (res.used === 1 ? " (natural 1 always misses; fumble)" : "") : "enter a target AC";
       var html = (res.both.length > 1 ? "d20 " + res.both.join(" / ") + " → " + res.used + (mode === "adv" ? " (higher)" : " (lower)") : "d20 " + res.used) + " " + C.fmt(st.toHit) + (ef2.exhaustion ? " − " + 2 * ef2.exhaustion + " (Exhaustion)" : "") + " = <strong>" + res.total + "</strong>" + (res.ac !== null ? " vs AC " + res.ac : "") + ": " + label;
       if (autoM.length) html += ' <span class="flag">Conditions: ' + (autoMode2(autoM)) + "</span>";
       at.last = {html: html, crit: res.crit, outcome: res.outcome};
+      diceUI().crit.set(String(at.id), !!res.crit);
       $("[data-aout]", box).innerHTML = html;
       $("[data-acrit]", box).checked = res.crit;
-      logRoll(at.name + " attack", html);
+      diceRefresh("dmg:"+at.id);
+      withRollLog({manual:got.manual, crit:res.crit}, function(){ logRoll(at.name + " attack", html); });
     });
     $("[data-adgo]", box).addEventListener("click", function(){
-      var d = $("[data-admg]", box).value; if (d === "") return;
       if (at.last && at.last.outcome === "miss"){ $("[data-adout]", box).innerHTML = '<span class="miss">The last attack missed — no damage.</span>'; return; }
       var st = attackStats(at);
       var crit = $("[data-acrit]", box).checked;
-      var cm = $("[data-acritmode]", box).value;
-      var res = C.damageTotal({dice:d, crit:crit, critMode:cm, extra:$("[data-aextra]", box).value, mod:st.mod, magic:at.magic, other:$("[data-aother]", box).value});
-      var html = "Dice " + res.dice + (crit ? (cm === "extra" ? " + extra crit dice " + res.critDice : " + doubled dice " + res.critDice) : "") + " + " + ABL_NAME[st.abl].slice(0,3) + " " + C.fmt(res.mod) + (res.magic ? " + magic " + C.fmt(res.magic) : "") + (res.other ? " + other " + C.fmt(res.other) : "") + " = <strong>" + res.total + "</strong> " + esc(at.dtype) + (crit ? ' <span class="crit">CRIT</span>' : "");
+      diceUI().crit.set(String(at.id), crit);
+      var normal = diceSpecs(at.damage, "dmg");
+      if (!normal.ok){ diceError("dmg:"+at.id, String(at.damage || "").trim() ? normal.error : "Set the attack's damage dice first."); return; }
+      var all = attackDamageSpecs(at);
+      var got = diceCollect("dmg:"+at.id, all.list, "manual");
+      if (!got.ok) return;
+      var parsed = C.parseDiceExpr(at.damage), fixed = 0;
+      parsed.terms.forEach(function(t){
+        if (t.type === "stat") fixed += t.sign * (Number(abilityDiceStats()[t.stat]) || 0);
+        else if (t.type !== "dice") fixed += t.sign * t.value;
+      });
+      var n = normal.list.length;
+      var baseVals = got.values.slice(0,n), extraVals = got.values.slice(n);
+      var baseSum = diceSignedSum(normal.list, baseVals);
+      var extraSum = diceSignedSum(all.list.slice(n), extraVals);
+      var res = C.damageTotal({dice:baseSum, crit:crit, critMode:"extra", extra:extraSum, mod:st.mod, magic:at.magic, other:num($("[data-aother]", box).value) + fixed});
+      var html = "Dice " + (baseVals.length ? "[" + baseVals.join(", ") + "] " : "") + baseSum +
+        (crit ? " + extra crit dice " + (extraVals.length ? "[" + extraVals.join(", ") + "] " : "") + extraSum : "") +
+        " + " + ABL_NAME[st.abl].slice(0,3) + " " + C.fmt(st.mod) +
+        (fixed ? " + " + C.fmt(fixed) : "") +
+        (res.magic ? " + magic " + C.fmt(res.magic) : "") +
+        (num($("[data-aother]", box).value) ? " + other " + C.fmt(num($("[data-aother]", box).value)) : "") +
+        " = <strong>" + res.total + "</strong> " + esc(at.dtype) + (crit ? ' <span class="crit">CRIT</span>' : "");
       $("[data-adout]", box).innerHTML = html;
-      logRoll(at.name + " damage", html);
+      diceUI().misc.set("dmgout:"+at.id, html);
+      withRollLog({manual:got.manual, crit:crit}, function(){ logRoll(at.name + " damage", html); });
     });
   });
+  bindPreparedSpells(root,"attacks");
 }
 function autoMode2(m){ var c = C.combineModes(["normal"].concat(m)); return c === "normal" ? "Advantage and Disadvantage cancel" : c === "adv" ? "Advantage" : "Disadvantage"; }
 
@@ -2294,6 +2919,72 @@ function abilityDiceStats(){
 function abilityDiceWeapons(){
   return (P().attacks || []).map(function(at, i){ return {id:String(at.id || ("idx" + i)), name:at.name || at.weapon || "Attack", damage:at.damage || "", magic:num(at.magic)}; });
 }
+function abilityDiceCanCrit(text, expr){
+  var e = String(expr || "").replace(/\s+/g,"").toLowerCase();
+  return e !== "1d20" && e !== "d20";
+}
+function abilityDicePlan(id, rowText, exprOverride){
+  var c = abilityDiceCurrent(id, rowText);
+  var expr = exprOverride !== undefined ? String(exprOverride).trim() : c.expr;
+  var w = abilityDiceWeapons().filter(function(x){ return x.id === c.weapon; })[0];
+  var base = diceSpecs(expr, "base");
+  if (!base.ok) return base;
+  var weapon = {ok:true,list:[]};
+  if (w && String(w.damage || "").trim()){
+    weapon = diceSpecs(w.damage, "weapon");
+    if (!weapon.ok) weapon = {ok:true,list:[]}; // Existing behavior ignores an unreadable weapon expression.
+  }
+  var normal = base.list.concat(weapon.list);
+  var crit = !!diceUI().crit.get("ability:"+id) && abilityDiceCanCrit(rowText, expr);
+  var extra = [];
+  if (crit) extra = normal.map(function(d,i){ return {sides:d.sides, sign:d.sign, id:"crit:"+i+":"+d.sides, extra:true}; });
+  return {ok:true, list:normal.concat(extra), normalCount:normal.length, crit:crit, c:c, w:w, expr:expr};
+}
+function abilityHitBonus(id, rowText){
+  var c = abilityDiceCurrent(id, rowText);
+  if (c.weapon){
+    var at = (P().attacks || []).filter(function(x,i){ return String(x.id || ("idx"+i)) === c.weapon; })[0];
+    if (at) return attackStats(at).toHit;
+  }
+  return (c.ability ? mod(c.ability) : 0) + prof();
+}
+function abilityHitMode(id){
+  var ef = effects(), chosen = diceUI().misc.get("hitmode:"+id) || "auto";
+  var modes = [chosen === "auto" ? "normal" : chosen];
+  if (ef.attackDis.length) modes.push("dis");
+  if (ef.attackAdv.length) modes.push("adv");
+  return C.combineModes(modes);
+}
+function abilityDiceExtraHTML(id, text){
+  var key = "ability:"+id, c = abilityDiceCurrent(id,text);
+  var plan = abilityDicePlan(id,text);
+  var u = diceUI(), m = diceMode(key,"digital");
+  var h = '<div class="dice-sub">';
+  // Digital rows stay compact; the toggle still offers physical entry.
+  h += '<div class="dice-entry noprint" data-dgroup="' + esc(key) + '" data-fallback="digital" data-mode="' + m + '">' +
+    diceToggleHTML(key,"digital");
+  if (abilityDiceCanCrit(text,c.expr)) h += '<label class="small"><input type="checkbox" data-ability-crit="' + esc(id) + '"' + (u.crit.get(key) ? " checked" : "") + "> Critical hit</label>";
+  h += '<button type="button" class="small" data-ability-hit-toggle="' + esc(id) + '" aria-expanded="' + (u.misc.get("hitopen:"+id) ? "true":"false") + '">To hit</button>';
+  h += '<div class="dice-fields">' + (m === "manual" ? diceFieldsHTML(key,plan.list) : "") + "</div>";
+  h += '<div class="dice-error" data-dice-error role="alert"></div></div>';
+  if (u.misc.get("hitopen:"+id)){
+    var hk = "abilityhit:"+id, am = u.misc.get("hitmode:"+id) || "auto";
+    h += '<div class="dice-entry"><span class="small">Attack ' + C.fmt(abilityHitBonus(id,text)) + '</span><select data-ability-hit-mode="' + esc(id) + '" aria-label="Attack advantage">' +
+      opt("auto","Auto (from conditions)",am) + opt("normal","Normal",am) + opt("adv","Advantage",am) + opt("dis","Disadvantage",am) + "</select>" +
+      '<button type="button" class="small" data-ability-hit="' + esc(id) + '"' + diceActionAttrs(hk,"Roll attack","Resolve attack") + ">" + diceActionLabel(hk,"Roll attack","Resolve attack","digital") + "</button>" +
+      diceGroupHTML(hk,"digital",diceD20Specs(abilityHitMode(id))) +
+      '<span class="small" data-ability-hit-out="' + esc(id) + '">' + (u.misc.get("hitout:"+id) || "") + "</span></div>";
+  }
+  return h + "</div>";
+}
+function abilityDamageFieldsDraw(key){
+  var g = diceFind(key); if (!g) return;
+  diceDraw(key, g._diceProvider ? (function(){ var p=g._diceProvider(); return Array.isArray(p)?p:(p.list||[]); })() : []);
+  if (g.getAttribute("data-mode") === "digital"){
+    var f=$(".dice-fields",g); if(f) f.innerHTML="";
+  }
+}
+
 function abilityDiceRowHTML(id, text, label){
   var c = abilityDiceCurrent(id, text);
   var weapons = abilityDiceWeapons();
@@ -2306,8 +2997,9 @@ function abilityDiceRowHTML(id, text, label){
     weapons.map(function(w){ return '<option value="' + esc(w.id) + '"' + (c.weapon === w.id ? " selected" : "") + ">" + esc(w.name) + (w.damage ? " · " + esc(w.damage) : "") + (w.magic ? " " + C.fmt(w.magic) : "") + "</option>"; }).join("") +
     (weaponMissing ? '<option value="' + esc(c.weapon) + '" selected>(removed weapon)</option>' : "") + "</select></label>";
   h += '<label class="small">Bonus <input type="number" step="1" class="dicebonus" data-dbonus="' + esc(id) + '" value="' + esc(c.bonus) + '" aria-label="Bonus for ' + esc(label) + '"></label>';
-  h += '<button type="button" class="small" data-droll="' + esc(id) + '">Roll</button>';
+  h += '<button type="button" class="small" data-droll="' + esc(id) + '"' + diceActionAttrs("ability:"+id,"Roll","Resolve") + ">" + diceActionLabel("ability:"+id,"Roll","Resolve","digital") + "</button>";
   h += '<button type="button" class="small linklike" data-dreset="' + esc(id) + '" title="Restore the dice and ability suggested by the ability text">reset</button>';
+  h += abilityDiceExtraHTML(id, text);
   h += '<span class="diceerr small" data-derr="' + esc(id) + '"></span>';
   h += '<span class="diceout small" data-dout="' + esc(id) + '">' + abilityDiceResultHTML(id) + "</span>";
   h += "</div>";
@@ -2352,22 +3044,104 @@ function bindAbilityDice(root, rows){
     var st = abilityDiceStore();
     delete st[id];
     delete ABILITY_DICE_RESULTS[id];
+    diceUI().crit.delete("ability:"+id);
     save();
     if (root && root.id === "panel-bondx") renderBondx();
     else renderClass();
   }); });
+  rows.forEach(function(row){
+    var id = row.id, key = "ability:"+id;
+    var el = $('[data-drow="' + CSS.escape(id) + '"]',root);
+    if (!el) return;
+    var provider = function(){
+      var inp=$('[data-dexpr="' + CSS.escape(id) + '"]',el);
+      return abilityDicePlan(id,row.text,inp ? inp.value.trim() : undefined);
+    };
+    var g=diceBind(el,key,provider);
+    if(g) g._diceCustom=function(){
+      abilityDamageFieldsDraw(key);
+      var p=provider();
+      diceError(g,p && !p.ok && p.error ? p.error : "");
+      var cb=$("[data-ability-crit]",g);
+      if(cb){
+        var c=abilityDiceCurrent(id,row.text);
+        var inp=$('[data-dexpr]',el);
+        cb.parentNode.style.display=abilityDiceCanCrit(row.text,inp?inp.value:c.expr) ? "" : "none";
+      }
+    };
+    if(g && g.getAttribute("data-mode")==="digital"){ var f=$(".dice-fields",g); if(f) f.innerHTML=""; }
+
+    $all("[data-dexpr],[data-dwpn],[data-dabl]",el).forEach(function(inp){
+      inp.addEventListener("change",function(){
+        if(g && g._diceCustom) g._diceCustom();
+      });
+      if(inp.hasAttribute("data-dexpr")) inp.addEventListener("input",function(){
+        if(g && diceManual(key,"digital")){
+          // Rebuild only the physical-die fields; keep typing focus in the expression.
+          var p=provider();
+          var f=$(".dice-fields",g);
+          if(f && p.ok) f.innerHTML=diceFieldsHTML(key,p.list);
+        }
+      });
+    });
+    var cb=$("[data-ability-crit]",el);
+    if(cb) cb.addEventListener("change",function(){
+      diceUI().crit.set(key,cb.checked);
+      if(g && g._diceCustom) g._diceCustom();
+    });
+
+    var toggle=$("[data-ability-hit-toggle]",el);
+    if(toggle) toggle.addEventListener("click",function(){
+      var u=diceUI();
+      u.misc.set("hitopen:"+id,!u.misc.get("hitopen:"+id));
+      refreshAbilityDiceControls(el,row,root);
+    });
+    if(diceUI().misc.get("hitopen:"+id)){
+      var hk="abilityhit:"+id;
+      diceBind(el,hk,function(){return diceD20Specs(abilityHitMode(id));});
+      var hm=$("[data-ability-hit-mode]",el);
+      if(hm) hm.addEventListener("change",function(){
+        diceUI().misc.set("hitmode:"+id,hm.value); diceRefresh(hk);
+      });
+      var hb=$("[data-ability-hit]",el);
+      if(hb) hb.addEventListener("click",function(){
+        var mode=abilityHitMode(id);
+        var got=diceCollect(hk,diceD20Specs(mode),"digital");
+        if(!got.ok) return;
+        var bonus=abilityHitBonus(id,row.text), ef=effects();
+        var res=C.attackRoll({roll:got.values[0],roll2:got.values.length>1?got.values[1]:"",mode:mode,bonus:bonus,ac:"",exhaustion:ef.exhaustion});
+        var html=(res.both.length>1?"d20 "+res.both.join(" / ")+" → "+res.used:"d20 "+res.used)+" "+C.fmt(bonus)+(ef.exhaustion?" − "+2*ef.exhaustion+" (Exhaustion)":"")+" = <strong>"+res.total+"</strong>";
+        if(res.used===20) html+=' <span class="crit">CRITICAL HIT</span> (natural 20)';
+        else if(res.used===1) html+=' <span class="miss">MISS (natural 1; fumble)</span>';
+        diceUI().misc.set("hitout:"+id,html);
+        var out=$("[data-ability-hit-out]",el); if(out) out.innerHTML=html;
+        diceUI().crit.set(key,res.used===20);
+        var crit=$("[data-ability-crit]",el); if(crit) crit.checked=res.used===20;
+        if(g && g._diceCustom) g._diceCustom();
+        withRollLog({manual:got.manual,crit:res.used===20},function(){
+          logRoll(row.label+" attack",html,String(id).indexOf("bondx:")===0);
+        });
+      });
+    }
+  });
+
   $all("[data-droll]", root).forEach(function(b){ b.addEventListener("click", function(){
     var id = b.getAttribute("data-droll");
     var row = byId[id];
+    var key = "ability:"+id;
     var c = abilityDiceCurrent(id, row.text);
     var inp = document.querySelector('[data-dexpr="' + CSS.escape(id) + '"]');
     var expr = inp ? inp.value.trim() : c.expr;
     var err = document.querySelector('[data-derr="' + CSS.escape(id) + '"]');
-    var w = abilityDiceWeapons().filter(function(x){ return x.id === c.weapon; })[0];
+    var plan = abilityDicePlan(id,row.text,expr);
+    var w = plan.w || abilityDiceWeapons().filter(function(x){ return x.id === c.weapon; })[0];
     if (!expr && !(w && w.damage)){
       if (err) err.textContent = "Enter dice, for example 2d6+3.";
       return;
     }
+    if (!plan.ok){ if (err) err.textContent = plan.error; return; }
+    var got = diceCollect(key,plan.list,"digital");
+    if(!got.ok){ if(err) err.textContent=""; return; }
     var res = C.rollAbilityEffect({
       expr: expr,
       stats: abilityDiceStats(),
@@ -2377,17 +3151,46 @@ function bindAbilityDice(root, rows){
       weaponDamage: w ? w.damage : "",
       weaponMagic: w ? w.magic : 0,
       bonus: c.bonus,
-      mode: "normal"
+      mode: "normal",
+      rng: diceRngFor(plan.list,got.values)
     });
     if (!res.ok){ if (err) err.textContent = res.error; return; }
     if (err) err.textContent = "";
     var base = res.text.replace(/ = -?\d+$/, "");
-    ABILITY_DICE_RESULTS[id] = {label: row.label, base: base, total: res.total, mode: "normal", damageType: abilityDamageType(row.text)};
+    var extraList=plan.list.slice(plan.normalCount), extraVals=got.values.slice(plan.normalCount);
+    if(plan.crit){
+      var extra=diceSignedSum(extraList,extraVals);
+      res.total += extra;
+      base += " + critical [" + extraVals.join(",") + "] " + extra;
+    }
+    ABILITY_DICE_RESULTS[id] = {label: row.label, base: base, total: res.total, mode: "normal", damageType: abilityDamageType(row.text), manual:got.manual, crit:plan.crit};
     var out = document.querySelector('[data-dout="' + CSS.escape(id) + '"]');
     if (out){ out.innerHTML = abilityDiceResultHTML(id); bindAbilityDiceModes(out); }
-    logRoll(row.label, esc(abilityDiceText(ABILITY_DICE_RESULTS[id], "normal")) + (ABILITY_DICE_RESULTS[id].damageType ? " " + esc(ABILITY_DICE_RESULTS[id].damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+    withRollLog({manual:got.manual,crit:plan.crit},function(){
+      logRoll(row.label, (plan.crit ? '<span class="crit">Critical hit</span> · ' : '') + esc(abilityDiceText(ABILITY_DICE_RESULTS[id], "normal")) + (ABILITY_DICE_RESULTS[id].damageType ? " " + esc(ABILITY_DICE_RESULTS[id].damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+    });
   }); });
   bindAbilityDiceModes(root);
+}
+function refreshAbilityDiceControls(el,row,root){
+  var snap=scrollSnapshot();
+  var tmp=document.createElement("div");
+  tmp.innerHTML=abilityDiceRowHTML(row.id,row.text,row.label);
+  var fresh=tmp.firstChild;
+  fresh.setAttribute("data-dlabel",row.label);
+  el.replaceWith(fresh);
+  // The replacement row is the binding root, so include its own controls.
+  var host={
+    id:root && root.id || "",
+    querySelectorAll:function(sel){
+      var found=Array.prototype.slice.call(fresh.querySelectorAll(sel));
+      if(fresh.matches(sel))found.unshift(fresh);
+      return found;
+    },
+    querySelector:function(sel){return this.querySelectorAll(sel)[0]||null;}
+  };
+  bindAbilityDice(host,[row]);
+  scrollRestore(snap);
 }
 function bindAbilityDiceModes(root){
   $all("[data-dmode]", root).forEach(function(b){ b.addEventListener("click", function(){
@@ -2397,7 +3200,9 @@ function bindAbilityDiceModes(root){
     r.mode = b.getAttribute("data-dmode");
     var out = document.querySelector('[data-dout="' + CSS.escape(id) + '"]');
     if (out){ out.innerHTML = abilityDiceResultHTML(id); bindAbilityDiceModes(out); }
-    logRoll(r.label, esc(abilityDiceText(r, r.mode)) + (r.damageType ? " " + esc(r.damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+    withRollLog({manual:!!r.manual,crit:!!r.crit},function(){
+      logRoll(r.label, (r.crit ? '<span class="crit">Critical hit</span> · ' : '') + esc(abilityDiceText(r, r.mode)) + (r.damageType ? " " + esc(r.damageType) + " damage" : ""), String(id).indexOf("bondx:") === 0);
+    });
   }); });
 }
 
@@ -2529,6 +3334,30 @@ function bondxSummary(d){
 }
 
 /* ===================== bondx bond ===================== */
+function bondxAgeTable(){
+  var p=P(), cls=currentClass(), el=elementById(cls?cls.element:p.element);
+  return el?el.age:HB.ageDefault;
+}
+function bondxBreathExpr(){
+  var u=diceUI();
+  if(u.misc.has("breathDice"))return u.misc.get("breathDice");
+  var rows=bondxAgeTable().rows;
+  return String(rows[0][3]);
+}
+function bondxBreathSpecs(){
+  var expr=bondxBreathExpr(), p=diceSpecs(expr,"breath");
+  if(!p.ok)return p;
+  if(diceUI().crit.get("breath"))p.list=p.list.concat(diceSpecs(expr,"breathcrit",true).list);
+  return p;
+}
+function bondxBreathHTML(){
+  var rows=bondxAgeTable().rows, current=bondxBreathExpr();
+  return '<div class="noprint" style="margin-top:8px"><div class="row"><label class="f">Breath dice<select id="dgBreathDice">' +
+    rows.map(function(r){return opt(String(r[3]),String(r[1])+" · "+String(r[3]),current);}).join("") +
+    '</select></label><label class="row small"><input type="checkbox" id="dgBreathCrit"' + (diceUI().crit.get("breath")?" checked":"") + '> Critical hit</label>' +
+    '<button id="dgBreathGo"' + diceActionAttrs("breath","Roll breath damage","Total breath damage") + ">" + diceActionLabel("breath","Roll breath damage","Total breath damage","manual") + '</button><span id="dgBreathOut"></span></div>' +
+    diceGroupHTML("breath","manual",bondxBreathSpecs().list) + "</div>";
+}
 function renderBondx(){
   var root0 = ensureBondPanel();
   if (!root0){
@@ -2598,11 +3427,11 @@ function renderBondx(){
     var passed20 = currentTrials().indexOf(20) >= 0;
     if (!passed20) h += '<p class="note" style="color:var(--warn)">The Level 20 Trial is not yet marked as passed.</p>';
     var age = el ? el.age : HB.ageDefault;
-    h += '<h3>Age Roll</h3><div class="row"><label class="f">d20 roll<input type="number" min="1" max="20" id="dgRoll"></label><button class="primary" id="dgGo">Resolve age roll</button><span class="note">Against Bond Rating ' + br + "</span></div>" +
+    h += '<h3>Age Roll</h3>' + diceGroupHTML("age","manual",[{sides:20,id:"d20-1",label:"d20",attrs:'id="dgRoll"'}]) + '<div class="row"><button class="primary" id="dgGo"' + diceActionAttrs("age","Roll age","Resolve age roll") + ">" + diceActionLabel("age","Roll age","Resolve age roll","manual") + '</button><span class="note">Against Bond Rating ' + br + "</span></div>" +
       '<div class="result" id="dgOut">Enter the raw d20.</div>' +
       '<div class="tablewrap" style="margin-top:8px"><table><thead><tr>' + age.headers.map(function(x){ return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       age.rows.map(function(r){ return "<tr>" + r.map(function(c){ return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
-      '<div class="row" style="margin-top:8px"><label class="f">Breath damage dice roll<input type="number" min="0" id="dgBreath"></label><button id="dgBreathGo">Total breath damage</button><span id="dgBreathOut"></span></div>' +
+      bondxBreathHTML() +
       "</div>";
   } else {
     h += '<div class="card" style="margin-top:14px"><p class="muted">The Level 20 {{W:u}} Transformation (1/day) and its age-roll helper appear here at level 20.</p></div>';
@@ -2640,20 +3469,42 @@ function renderBondx(){
   bindAbilityDice(root, bondxDiceRows);
   $('[data-act="bondAuto"]', root).addEventListener("change", function(ev){ p.bondAuto = ev.target.checked; if (p.bondAuto) p.bondRating = null; else p.bondRating = br; save(); renderBondx(); });
   $('[data-act="bondVal"]', root).addEventListener("change", function(ev){ p.bondRating = num(ev.target.value); save(); renderBondx(); });
-  var lastAge = null;
+  var ageSpecs=function(){return [{sides:20,id:"d20-1",label:"d20",attrs:'id="dgRoll"'}];};
+  diceBind(root,"age",ageSpecs);
   if ($("#dgGo")) $("#dgGo").addEventListener("click", function(){
-    var r = $("#dgRoll").value; if (r === "") return;
+    var got=diceCollect("age",ageSpecs(),"manual"); if(!got.ok)return;
+    var r=got.values[0];
     var res = C.bondxAge(Number(r), bondRating());
-    lastAge = res;
     var row = (el ? el.age : HB.ageDefault).rows[res.index];
+    diceUI().misc.set("age",{dice:String(row[3]),index:res.index});
     var html = "d20 " + esc(r) + " → <strong>" + esc(row[1]) + "</strong> · " + esc(res.note) + "<br>Size " + esc(row[2]) + " · Breath " + esc(row[3]) + " · " + esc(row[4]) + " · Breath Save DC " + esc(row[5]);
     $("#dgOut").innerHTML = html;
-    logRoll("{{W:u}} age roll", html, true);
+    diceUI().misc.set("ageOut",html);
+    withRollLog({manual:got.manual},function(){logRoll("{{W:u}} age roll", html, true);});
+    var sel=$("#dgBreathDice");
+    if(sel)sel.value=String(row[3]);
+    diceUI().misc.set("breathDice",String(row[3]));
+    diceRefresh("breath");
   });
+  if(diceUI().misc.has("ageOut") && $("#dgOut")) $("#dgOut").innerHTML=diceUI().misc.get("ageOut");
+  diceBind(root,"breath",bondxBreathSpecs);
+  var breathSel=$("#dgBreathDice");
+  if(breathSel)breathSel.addEventListener("change",function(){diceUI().misc.set("breathDice",breathSel.value);diceRefresh("breath");});
+  var breathCrit=$("#dgBreathCrit");
+  if(breathCrit)breathCrit.addEventListener("change",function(){diceUI().crit.set("breath",breathCrit.checked);diceRefresh("breath");});
   if ($("#dgBreathGo")) $("#dgBreathGo").addEventListener("click", function(){
-    var v = $("#dgBreath").value; if (v === "") return;
-    $("#dgBreathOut").innerHTML = " Breath damage: <strong>" + num(v) + "</strong>" + (lastAge ? " (" + esc(lastAge.row.dice) + ")" : "");
-    logRoll("{{W:u}} breath", "dice " + num(v), true);
+    var plan=bondxBreathSpecs();
+    if(!plan.ok){diceError("breath",plan.error);return;}
+    var got=diceCollect("breath",plan.list,"manual"); if(!got.ok)return;
+    var total=diceSignedSum(plan.list,got.values), crit=!!diceUI().crit.get("breath");
+    var expr=bondxBreathExpr();
+    var parsed=C.parseDiceExpr(expr);
+    parsed.terms.forEach(function(t){if(t.type==="num")total+=t.sign*t.value;else if(t.type==="stat")total+=t.sign*(Number(abilityDiceStats()[t.stat])||0);});
+    var detail=" ["+got.values.join(", ")+"]";
+    $("#dgBreathOut").innerHTML=" Breath damage: <strong>"+total+"</strong> ("+esc(expr)+esc(detail)+")"+(crit?' <span class="crit">CRIT</span>':"");
+    withRollLog({manual:got.manual,crit:crit},function(){
+      logRoll("{{W:u}} breath",esc(expr)+esc(detail)+" = <strong>"+total+"</strong>"+(crit?' <span class="crit">Critical hit</span>':""),true);
+    });
   });
 }
 
@@ -2671,9 +3522,432 @@ function spellElement(sp){
   var k = Object.keys(TREE_TO_ELEMENT).filter(function(t){ return notes.indexOf(t) === 0; })[0];
   return k ? TREE_TO_ELEMENT[k] : "universal";
 }
+/* ===================== spell reference and prepared spell rolls ===================== */
+function spellColor(s){
+  var se=spellElement(s), e=elementById(se);
+  return se==="universal" || !e ? "Universal" : elName(e);
+}
+function spellVisibleNote(s){
+  var n=spellNoteText(s); if(n)return n;
+  var view=revealedLore(), rules=s.notes||"";
+  if(view && (view.all || s.tree==="universal" || s.tree===view.element))return rules;
+  return rules ? rules+" · "+LORE_PLACEHOLDER : LORE_PLACEHOLDER;
+}
+function spellParse(s){
+  var text=String(s.mech||"");
+  var attack=/^(?:ranged\s+|melee\s+)?spell attack\b/i.test(text.trim()) || /(?:^|[.;:]\s*)(?:make\s+an?\s+)?(?:ranged\s+|melee\s+)?spell attack\s*(?:,|:)/i.test(text);
+  var attackMatch=text.match(/\b(ranged|melee)?\s*spell attack\b/i);
+  var saves=[], sm, saveRe=/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma|STR|DEX|CON|INT|WIS|CHA)\s+(?:saving throws?|saves?)\b/gi;
+  while((sm=saveRe.exec(text))){
+    // Ignore bonuses granted to a creature's own saving throws.
+    var pre=text.slice(Math.max(0,sm.index-35),sm.index);
+    if(/(?:advantage|disadvantage)\s+on\s*$/i.test(pre))continue;
+    var name=sm[1].charAt(0).toUpperCase()+sm[1].slice(1).toLowerCase();
+    if(saves.indexOf(name+" save")<0)saves.push(name+" save");
+  }
+  var found=[], re=/(\d*)d(\d+)/gi, m;
+  while((m=re.exec(text))){
+    var before=text.slice(0,m.index), after=text.slice(re.lastIndex);
+    var prev=before.split(/[.;]/).pop();
+    var next=after.split(/[.;]/)[0];
+    if(/^\s*less\s+damage/i.test(after))continue;
+    var expr=(m[1]||"1")+"d"+m[2];
+    var plus=after.match(/^\s*\+\s*(\d+)(?!\d|d)/i);
+    var spellMod=/^\s*\+\s*(?:your\s+)?spellcasting ability modifier/i.test(after);
+    var damage=next.match(/^\s*(?:\+\s*\d+\s*)?((?:[a-z-]+\s+){0,2}?)damage\b/i);
+    var type="";
+    var kind="";
+    var hp=/^\s*(?:\+\s*(?:\d+|(?:your\s+)?spellcasting ability modifier)\s*)?(?:hit points|HP)\b/i.test(after);
+    if(/^\s*/.test(after) && /reduced by\s*$/i.test(prev)){
+      kind="damage";type="";
+    }else if(hp){
+      if(/reduced by\s*$/i.test(prev))kind="damage";
+      else if(/regain|restor|heal|returns? to life|recover/i.test(prev))kind="healing";
+    }else if(damage){
+      kind="damage";
+      type=damage[1].trim();
+    }else{
+      var tm=next.match(/^\s*(?:\+\s*\d+\s*)?(radiant|cold|fire|lightning|acid|poison|necrotic|psychic|force|thunder|slashing|piercing|bludgeoning|gold|blue|ember|purple|olive|green|shadow)\b/i);
+      if(tm){kind="damage";type=tm[1];}
+      else if(/(?:takes?|deals?|dealing|suffers?)\s*$/i.test(prev))kind="damage";
+    }
+    if(!kind)continue;
+    if(plus)expr+="+"+plus[1];
+    found.push({expr:expr,kind:kind,type:type,spellMod:spellMod});
+  }
+  var first=found[0]||{expr:"",kind:"",type:"",spellMod:false};
+  var resolution=attack ? ((attackMatch&&attackMatch[1]?attackMatch[1].charAt(0).toUpperCase()+attackMatch[1].slice(1).toLowerCase()+" spell attack":"Spell attack")) : saves.length?saves.join(" / "):"No attack roll or saving throw";
+  var ranges=[], rr, rangeRe=/\b\d+(?:[–-]\d+)?(?:\s*[- ]ft\b|\s*feet\b|\s*foot\b|\s*miles?\b)/gi;
+  while((rr=rangeRe.exec(text))){
+    // Movement distances are not necessarily the spell's range.
+    var b4=text.slice(Math.max(0,rr.index-18),rr.index);
+    if(/(?:pushed|pulled|moved|moves|drops by|speed drops by|speed)\s*$/i.test(b4))continue;
+    if(ranges.indexOf(rr[0])<0)ranges.push(rr[0]);
+  }
+  if(/\btouch(?:es)?\b/i.test(text) && /\b(?:you touch|touch one|touch a|or within)\b/i.test(text))ranges.unshift("Touch");
+  else if(/^touch\b/i.test(text))ranges.unshift("Touch");
+  if(!ranges.length && /^self$/i.test(String(s.target||"")))ranges.push("Self");
+  var inherited=text.match(/^As ([^,.;]+),/);
+  if(inherited && typeof SPELLS!=="undefined" && !s._inheritParsed){
+    var base=SPELLS.filter(function(x){return x.name===inherited[1].trim() && x!==s;})[0];
+    if(base){
+      var copy=Object.assign({},base,{mech:String(base.mech||"").replace(/^As /,"")});
+      copy._inheritParsed=true;
+      var bp=spellParse(copy);
+      if(!attack && !saves.length && (bp.attack || bp.saves.length)){
+        attack=bp.attack;saves=bp.saves;resolution=bp.resolution;
+      }
+      if(!found.length && bp.found.length){
+        found=bp.found;first=found[0];
+      }
+    }
+  }
+  return {attack:attack,saves:saves,resolution:resolution,found:found,expr:first.expr,kind:first.kind,type:first.type,spellMod:first.spellMod,range:ranges.join(", ")};
+}
+function spellLimit(s){
+  var g=spellGroup(s.tier);
+  var base=g==="low"?"At-will":g==="mid"?"Uses one mid-tier use (recharges on a short or long rest)":"Uses one high-tier use (recharges on a long rest)";
+  var limits=String(s.mech||"").match(/\b(?:once|twice|\d+ times)\s+per\s+(?:short or long rest|short rest|long rest|day|turn)\b/gi)||[];
+  return String(s.tier||"")+" · "+base+(limits.length?" · "+limits.join("; "):"");
+}
+function spellFieldText(v){
+  if(v===null||v===undefined||v==="")return "None specified";
+  if(typeof v==="object")return JSON.stringify(v);
+  return String(v);
+}
+function spellDetailHTML(s){
+  var p=spellParse(s), mech=String(s.mech||"");
+  var sentences=mech.split(/(?<=[.!?])\s+/);
+  var summary=sentences[0]||mech;
+  var fields=[
+    ["Name",String(s.name||"")],
+    ["Plain-English name",String(s.eng||"")],
+    ["Plain-English effect",summary],
+    ["Tier and use limit",spellLimit(s)],
+    ["Target and range",String(s.target||"")+" · "+(p.range||"See mechanics")],
+    ["School",String(s.school||"")],
+    ["Color",spellColor(s)],
+    ["Full mechanics",mech],
+    ["Damage or healing dice",p.found.length?p.found.map(function(f){return f.expr+(f.spellMod?" + spellcasting ability modifier":"")+" "+(f.kind==="healing"?"healing":((f.type?f.type+" ":"")+"damage"));}).join("; "):"None listed"],
+    ["Save or attack type",p.resolution],
+    ["Notes",spellVisibleNote(s)]
+  ];
+  var known=["name","eng","tier","target","mech","notes","school","tree"];
+  Object.keys(s).forEach(function(k){
+    if(known.indexOf(k)>=0)return;
+    if(/^(?:gm|secret|hidden|lore|internal|private)/i.test(k) && !(GM_OPEN&&GM_MAP)){
+      fields.push([k,"Sealed until revealed."]);return;
+    }
+    fields.push([k.charAt(0).toUpperCase()+k.slice(1),spellFieldText(s[k])]);
+  });
+  return '<dl class="spell-details">'+fields.map(function(f){return '<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1]||"None specified")+'</dd>';}).join("")+'</dl>';
+}
+function spellOpenMap(){
+  var p=P();
+  return p.spellOpen && typeof p.spellOpen==="object" && !Array.isArray(p.spellOpen)?p.spellOpen:{};
+}
+function spellMapGet(map,key){return map && Object.prototype.hasOwnProperty.call(map,key)?map[key]:undefined;}
+function spellMapSet(map,key,val){Object.defineProperty(map,key,{value:val,enumerable:true,writable:true,configurable:true});}
+function spellIsOpen(s){return !!spellMapGet(spellOpenMap(),s.name);}
+function spellExpansionHTML(s){
+  var open=spellIsOpen(s);
+  return '<button type="button" class="small spell-expand noprint" data-spell-expand="'+esc(s.name)+'" aria-expanded="'+(open?"true":"false")+'">'+(open?"Hide spell details":"Show spell details")+'</button>'+
+    '<div class="spell-detail-body" data-spell-body="'+esc(s.name)+'"'+(open?"":" hidden")+'>'+(open?spellDetailHTML(s):"")+'</div>';
+}
+function spellByName(n){return SPELLS.filter(function(s){return s.name===n;})[0]||null;}
+
+function spellConfig(s){
+  var p=P();
+  var c=p.spellDice && typeof p.spellDice==="object"?spellMapGet(p.spellDice,s.name):undefined;
+  return c&&typeof c==="object"?c:{};
+}
+function spellConfigSet(s,patch){
+  var cur=spellConfig(s), next=Object.assign({},cur,patch);
+  if(!P().spellDice||typeof P().spellDice!=="object"||Array.isArray(P().spellDice))P().spellDice={};
+  spellMapSet(P().spellDice,s.name,next);save();
+}
+function spellInfo(s){
+  var parsed=spellParse(s), c=spellConfig(s);
+  var fallback="";
+  if(!parsed.expr){
+    var fd=String(s.mech||"").match(/\b\d+d\d+\b/i);
+    if(fd)fallback=fd[0].toLowerCase();
+  }
+  var expr=c.expr!==undefined?String(c.expr):(parsed.expr||fallback);
+  var modValue=0;
+  if(parsed.spellMod && c.expr===undefined && spellAbl())modValue=mod(spellAbl());
+  return {parsed:parsed,c:c,expr:expr,fallback:fallback,bonus:Number(c.bonus)||0,spellMod:modValue,mode:c.mode==="half"||c.mode==="double"?c.mode:"normal"};
+}
+function spellKey(loc,s,part){return "spell:"+loc+":"+s.name+":"+part;}
+function spellAttackMode(key){
+  var chosen=diceUI().misc.get(key+":mode")||"auto",ef=effects();
+  var a=[chosen==="auto"?"normal":chosen];
+  if(ef.attackDis.length)a.push("dis");
+  if(ef.attackAdv.length)a.push("adv");
+  return C.combineModes(a);
+}
+function spellDamageSpecs(loc,s){
+  var info=spellInfo(s), p=diceSpecs(info.expr,"spell");
+  if(!p.ok)return p;
+  if(info.parsed.attack && diceUI().crit.get(spellKey(loc,s,"damage")))p.list=p.list.concat(diceSpecs(info.expr,"spellcrit",true).list);
+  return p;
+}
+function preparedSpellsHTML(loc){
+  var p=P(), names=(p.spells&&p.spells.prepared)||[];
+  if(loc!=="spells" && !names.length)return "";
+  var h='<section class="card prepared-spells noprint" id="prepared-'+loc+'"><h2>Prepared spells</h2>';
+  if(!names.length)return h+'<p class="note">No prepared spells yet. Mark a spell as Known, then Prepared, in the spell reference below.</p></section>';
+  if(!spellAbl())h+='<p class="note">Choose a spellcasting ability on the Spells tab to apply your spell attack bonus and save DC.</p>';
+  names.forEach(function(n){
+    var s=spellByName(n);if(!s)return;
+    var info=spellInfo(s),parsed=info.parsed,u=diceUI();
+    var ak=spellKey(loc,s,"attack"),dk=spellKey(loc,s,"damage");
+    var g=spellGroup(s.tier);
+    h+='<div class="prepared-spell dicerow" data-prepared-spell="'+esc(n)+'"><div class="dice-sub row" style="justify-content:space-between"><strong>'+esc(s.eng||s.name)+' <span class="muted small">· '+esc(s.name)+'</span></strong><span class="small muted">'+esc(s.tier)+'</span></div>';
+    if(parsed.attack){
+      var am=u.misc.get(ak+":mode")||"auto";
+      h+='<div class="dice-sub"><div class="row"><span class="small">'+esc(parsed.resolution)+" "+(spellAtk()===null?"(choose spellcasting ability)":C.fmt(spellAtk()))+'</span>'+
+        '<select data-sp-adv="'+esc(ak)+'" aria-label="Attack advantage for '+esc(s.eng)+'">'+opt("auto","Auto (from conditions)",am)+opt("normal","Normal",am)+opt("adv","Advantage",am)+opt("dis","Disadvantage",am)+'</select>'+
+        '<input type="number" class="spell-ac" data-sp-ac="'+esc(ak)+'" aria-label="Target AC for '+esc(s.eng)+'" placeholder="Target AC" value="'+esc(u.misc.get(ak+":ac")||"")+'">'+
+        '<button type="button" class="small" data-sp-attack="'+esc(n)+'"'+diceActionAttrs(ak,"Roll attack","Resolve attack")+'>'+diceActionLabel(ak,"Roll attack","Resolve attack","digital")+'</button></div>'+
+        diceGroupHTML(ak,"digital",diceD20Specs(spellAttackMode(ak)))+
+        '<div class="small spell-attack-out">'+ (u.misc.get(ak+":out")||"") +'</div></div>';
+    }else{
+      h+='<div class="dice-sub small">'+(parsed.saves.length?esc(parsed.resolution)+" · Save DC <strong>"+(spellDC()===null?"not set":spellDC())+"</strong>":"No attack roll or saving throw")+'</div>';
+    }
+    var plan=spellDamageSpecs(loc,s);
+    h+='<div class="dice-sub"><div class="row">'+
+      '<label class="small">'+(parsed.kind==="healing"?"Healing dice":info.fallback?"Effect dice":"Damage dice")+' <input type="text" class="diceexpr" data-sp-expr="'+esc(n)+'" value="'+esc(info.expr)+'" placeholder="e.g. 2d6+3" aria-label="Dice for '+esc(s.eng)+'" spellcheck="false"></label>'+
+      '<label class="small">Bonus <input type="number" step="1" class="dicebonus" data-sp-bonus="'+esc(n)+'" value="'+esc(info.bonus)+'" aria-label="Bonus for '+esc(s.eng)+'"></label>'+
+      (parsed.attack?'<label class="small"><input type="checkbox" data-sp-crit="'+esc(n)+'"'+(u.crit.get(dk)?" checked":"")+'"> Critical hit</label>':'')+
+      '<button type="button" class="small" data-sp-roll="'+esc(n)+'"'+diceActionAttrs(dk,parsed.kind==="healing"?"Roll healing":"Roll damage","Resolve dice")+'>'+diceActionLabel(dk,parsed.kind==="healing"?"Roll healing":"Roll damage","Resolve dice","digital")+'</button>'+
+      '<span class="dmodes" title="Target resistance or vulnerability">'+[["half","Half"],["normal","Normal"],["double","Double"]].map(function(m){return '<button type="button" class="small dmode'+(info.mode===m[0]?" active":"")+'" data-sp-mode="'+m[0]+'" data-sp-mode-name="'+esc(n)+'" aria-pressed="'+(info.mode===m[0]?"true":"false")+'">'+m[1]+'</button>';}).join("")+'</span>'+
+      '</div>';
+    if(!parsed.expr && info.c.expr===undefined)h+='<div class="note">'+(info.fallback?'No damage or healing dice were found. Prefilled the other dice mentioned in this spell; edit them as needed.':'No damage or healing dice were found. Enter dice here if you need a roll.')+'</div>';
+    else if(parsed.found.length>1 && info.c.expr===undefined)h+='<div class="note">Additional dice in this spell: '+esc(parsed.found.slice(1).map(function(f){return f.expr+(f.type?" "+f.type:"");}).join(", "))+'. Edit the dice expression to roll them.</div>';
+    if(info.spellMod)h+='<div class="note">Spellcasting modifier '+C.fmt(info.spellMod)+' is included.</div>';
+    h+='<div data-sp-fields>'+diceGroupHTML(dk,"digital",plan.list)+'</div><div class="dice-error" data-sp-error role="alert"></div>'+
+      '<div class="small spell-damage-out">'+spellResultText(loc,s)+'</div></div>';
+    if(g!=="low"){
+      h+='<div class="dice-sub"><div class="row"><button type="button" class="small" data-sp-cast="'+esc(n)+'">Cast spell</button></div><div data-sp-offer>'+spellOfferHTML(loc,s)+'</div></div>';
+    }
+    h+="</div>";
+  });
+  return h+"</section>";
+}
+function spellResultText(loc,s){
+  var r=diceUI().misc.get(spellKey(loc,s,"damage")+":out");
+  if(!r)return "";
+  var mode=spellInfo(s).mode, total=mode==="half"?Math.floor(r.total/2):mode==="double"?r.total*2:r.total;
+  return esc(r.base)+(mode==="normal"?" = "+total:" = "+r.total+" → "+mode+" "+total)+" "+(r.type?damageTypeSpanHTML(r.type)+" damage":esc(r.kind));
+}
+function spellPool(s){
+  var g=spellGroup(s.tier);
+  if(g==="low")return null;
+  var sp=P().spells,k=g==="mid"?"midUsed":"highUsed";
+  var max=g==="mid"?num(sp.midMax):num(sp.highMax,3);
+  return {key:k,label:g==="mid"?"mid-tier":"high-tier",max:max,remaining:Math.max(0,max-num(sp[k]))};
+}
+function spellOfferHTML(loc,s){
+  var offer=diceUI().misc.get(spellKey(loc,s,"offer")),pool=spellPool(s);
+  if(!offer||!pool)return "";
+  if(offer.status==="spent")return '<div class="note">Spent one '+pool.label+' use. '+pool.remaining+' remaining.</div>';
+  if(offer.status!=="pending")return "";
+  return '<div class="spell-offer row"><span class="small">Spend one '+pool.label+' use for '+esc(s.eng||s.name)+'? ('+pool.remaining+' remaining)</span>'+
+    '<button type="button" class="small primary" data-sp-spend="'+esc(s.name)+'"'+(pool.remaining?'':' disabled')+'>Spend use</button>'+
+    '<button type="button" class="small" data-sp-skip="'+esc(s.name)+'">Don\'t spend</button>'+
+    (pool.remaining?'':'<span class="note">No uses remaining in this pool.</span>')+'</div>';
+}
+function spellMakeOffer(loc,s,newCast){
+  if(!spellPool(s))return;
+  var u=diceUI(),k=spellKey(loc,s,"offer"),cur=u.misc.get(k);
+  if(newCast || !cur)u.misc.set(k,{status:"pending"});
+  else if(cur.status!=="pending"){
+    // A damage roll following the same attack belongs to the same casting.
+    if(cur.afterAttack){cur.afterAttack=false;}
+    else u.misc.set(k,{status:"pending"});
+  }
+}
+function bindPreparedSpells(root,loc){
+  var section=$("#prepared-"+loc,root);if(!section)return;
+  $all("[data-prepared-spell]",section).forEach(function(row){
+    var s=spellByName(row.getAttribute("data-prepared-spell"));if(!s)return;
+    var u=diceUI(),ak=spellKey(loc,s,"attack"),dk=spellKey(loc,s,"damage");
+    var err=$("[data-sp-error]",row);
+    function offerUpdate(){var el=$("[data-sp-offer]",row);if(el)el.innerHTML=spellOfferHTML(loc,s);}
+    function resolved(kind){
+      if(kind==="attack")spellMakeOffer(loc,s,true);
+      else if(kind==="cast")spellMakeOffer(loc,s,true);
+      else{
+        var k=spellKey(loc,s,"offer"),cur=u.misc.get(k);
+        if(cur && cur.attackRoll){cur.attackRoll=false;}
+        else spellMakeOffer(loc,s,true);
+      }
+      if(kind==="attack"||kind==="cast"){
+        var c=u.misc.get(spellKey(loc,s,"offer"));if(c)c.attackRoll=true;
+      }
+      offerUpdate();
+    }
+    diceBind(row,ak,function(){return diceD20Specs(spellAttackMode(ak));});
+    diceBind(row,dk,function(){
+      var p=spellDamageSpecs(loc,s);
+      return !p.ok && !String(spellInfo(s).expr).trim()?{ok:true,list:[]}:p;
+    });
+    var adv=$("[data-sp-adv]",row);
+    if(adv)adv.addEventListener("change",function(){u.misc.set(ak+":mode",adv.value);diceRefresh(ak);});
+    var ac=$("[data-sp-ac]",row);
+    if(ac)ac.addEventListener("input",function(){u.misc.set(ak+":ac",ac.value);});
+    var ex=$("[data-sp-expr]",row);
+    ex.addEventListener("change",function(){
+      var v=ex.value.trim(),parsed=v?C.parseDiceExpr(v):{ok:true};
+      if(!parsed.ok){err.textContent=parsed.error;return;}
+      err.textContent="";
+      spellConfigSet(s,{expr:v});
+      if(!v){
+        var c=Object.assign({},spellConfig(s));delete c.expr;spellMapSet(P().spellDice,s.name,c);save();
+        ex.value=spellInfo(s).expr;
+      }
+      diceRefresh(dk);
+    });
+    var bonus=$("[data-sp-bonus]",row);
+    bonus.addEventListener("change",function(){
+      var v=bonus.value.trim();
+      if(v!=="" && !/^-?\d+$/.test(v)){err.textContent="Bonus must be a whole number.";return;}
+      err.textContent="";spellConfigSet(s,{bonus:v===""?0:Number(v)});
+    });
+    var crit=$("[data-sp-crit]",row);
+    if(crit)crit.addEventListener("change",function(){u.crit.set(dk,crit.checked);diceRefresh(dk);});
+    var attack=$("[data-sp-attack]",row);
+    if(attack)attack.addEventListener("click",function(){
+      if(spellAtk()===null){err.textContent="Choose a spellcasting ability on the Spells tab first.";return;}
+      var mode=spellAttackMode(ak),got=diceCollect(ak,diceD20Specs(mode),"digital");
+      if(!got.ok)return;
+      err.textContent="";
+      var ef=effects(),res=C.attackRoll({roll:got.values[0],roll2:got.values.length>1?got.values[1]:"",mode:mode,bonus:spellAtk(),ac:ac?ac.value:"",exhaustion:ef.exhaustion});
+      var html=(res.both.length>1?"d20 "+res.both.join(" / ")+" → "+res.used:"d20 "+res.used)+" "+C.fmt(spellAtk())+(ef.exhaustion?" − "+2*ef.exhaustion+" (Exhaustion)":"")+" = <strong>"+res.total+"</strong>"+(res.ac!==null?" vs AC "+res.ac:"");
+      if(res.outcome==="crit")html+=' · <span class="crit">CRITICAL HIT</span> (natural 20 always hits)';
+      else if(res.used===1)html+=' · <span class="miss">MISS (natural 1 always misses; fumble)</span>';
+      else if(res.outcome==="hit")html+=' · <span class="hit">HIT</span>';
+      else if(res.outcome==="miss")html+=' · <span class="miss">MISS</span>';
+      u.misc.set(ak+":out",html);$(".spell-attack-out",row).innerHTML=html;
+      u.crit.set(dk,!!res.crit);if(crit)crit.checked=!!res.crit;diceRefresh(dk);
+      withRollLog({manual:got.manual,crit:!!res.crit},function(){logRoll((s.eng||s.name)+" attack",html);});
+      resolved("attack");
+    });
+    $("[data-sp-roll]",row).addEventListener("click",function(){
+      var edited=ex.value.trim(), bv=bonus.value.trim();
+      if(edited){
+        var checkEdit=C.parseDiceExpr(edited);
+        if(!checkEdit.ok){err.textContent=checkEdit.error;return;}
+      }
+      if(bv!=="" && !/^-?\d+$/.test(bv)){err.textContent="Bonus must be a whole number.";return;}
+      var info=spellInfo(s),plan=spellDamageSpecs(loc,s);
+      if(!String(info.expr).trim()){err.textContent="Enter dice for this spell, for example 2d6+3.";return;}
+      if(!plan.ok){err.textContent=plan.error;return;}
+      var got=diceCollect(dk,plan.list,"digital");if(!got.ok)return;
+      err.textContent="";
+      var isCrit=!!(info.parsed.attack&&u.crit.get(dk));
+      var fixed=0;
+      C.parseDiceExpr(info.expr).terms.forEach(function(t){
+        if(t.type==="stat")fixed+=t.sign*(Number(abilityDiceStats()[t.stat])||0);
+        else if(t.type!=="dice")fixed+=t.sign*t.value;
+      });
+      var normal=[],extra=[];
+      plan.list.forEach(function(d,i){
+        (d.extra?extra:normal).push((i&&d.sign<0?"−":"")+got.values[i]);
+      });
+      var total=diceSignedSum(plan.list,got.values)+fixed+info.bonus+info.spellMod;
+      total=Math.max(0,total);
+      var base=(isCrit?"Critical hit · ":"")+info.expr+" ["+normal.join(", ")+"]";
+      if(isCrit)base+=" + critical ["+extra.join(", ")+"]";
+      if(fixed)base+=" + "+fixed;
+      if(info.spellMod)base+=" + spellcasting "+C.fmt(info.spellMod);
+      if(info.bonus)base+=" + bonus "+C.fmt(info.bonus);
+      u.misc.set(dk+":out",{base:base,total:total,type:info.parsed.type,kind:info.parsed.kind==="healing"?"healing":info.fallback && info.c.expr===undefined?"effect":"damage",manual:got.manual,crit:isCrit});
+      var out=spellResultText(loc,s);
+      $(".spell-damage-out",row).innerHTML=out;
+      var saves=info.parsed.saves.length?" ("+info.parsed.resolution+", DC "+(spellDC()===null?"not set":spellDC())+")":"";
+      withRollLog({manual:got.manual,crit:isCrit},function(){logRoll((s.eng||s.name)+(info.parsed.kind==="healing"?" healing":" damage"),out+esc(saves));});
+      resolved("damage");
+    });
+    $all("[data-sp-mode]",row).forEach(function(b){b.addEventListener("click",function(){
+      spellConfigSet(s,{mode:b.getAttribute("data-sp-mode")});
+      $all("[data-sp-mode]",row).forEach(function(x){var on=x===b;x.classList.toggle("active",on);x.setAttribute("aria-pressed",on?"true":"false");});
+      var r=u.misc.get(dk+":out"),out=spellResultText(loc,s);
+      $(".spell-damage-out",row).innerHTML=out;
+      if(r)withRollLog({manual:r.manual,crit:r.crit},function(){logRoll((s.eng||s.name)+(infoKind(s)),out);});
+    });});
+    var cast=$("[data-sp-cast]",row);
+    if(cast)cast.addEventListener("click",function(){resolved("cast");});
+    var offer=$("[data-sp-offer]",row);
+    if(offer)offer.addEventListener("click",function(ev){
+      var spend=ev.target.closest("[data-sp-spend]"),skip=ev.target.closest("[data-sp-skip]");
+      var k=spellKey(loc,s,"offer"),cur=u.misc.get(k);
+      if(!cur||cur.status!=="pending")return;
+      if(spend){
+        var pool=spellPool(s);
+        if(!pool||!pool.remaining)return;
+        P().spells[pool.key]=num(P().spells[pool.key])+1;
+        cur.status="spent";
+        save();
+        logRoll((s.eng||s.name)+" cast","Spent one "+pool.label+" use.");
+        // Refresh pool counters and both prepared-spell views.
+        renderAll();
+      }else if(skip){
+        cur.status="skipped";offerUpdate();
+      }
+    });
+  });
+}
+function infoKind(s){return spellParse(s).kind==="healing"?" healing":" damage";}
+function bindSpellReference(root){
+  $all("[data-spell-expand]",root).forEach(function(b){b.addEventListener("click",function(){
+    var n=b.getAttribute("data-spell-expand"),s=spellByName(n);if(!s)return;
+    var open=!spellIsOpen(s);
+    var p=P();p.spellOpen=spellOpenMap();
+    spellMapSet(p.spellOpen,n,open);
+    var card=b.closest(".spell"),body=$("[data-spell-body]",card);
+    b.setAttribute("aria-expanded",open?"true":"false");
+    b.textContent=open?"Hide spell details":"Show spell details";
+    if(body){body.hidden=!open;body.innerHTML=open?spellDetailHTML(s):"";if(open)resolvePatronDOM(body);}
+    save();
+  });});
+  $all("[data-spell-view]",root).forEach(function(b){b.addEventListener("click",function(){
+    SPELL_UI.view=b.getAttribute("data-spell-view");renderSpells();
+  });});
+  var close=$("#spellCollapseAll",root);
+  if(close)close.addEventListener("click",function(){P().spellOpen={};save();renderSpells();});
+  $all("[data-spell-select]",root).forEach(function(b){b.addEventListener("click",function(){
+    var n=b.getAttribute("data-spell-select"),kind=b.getAttribute("data-selection"),sp=P().spells;
+    if(kind==="known"){
+      if(sp.known.indexOf(n)>=0){
+        sp.known=sp.known.filter(function(x){return x!==n;});
+        sp.prepared=sp.prepared.filter(function(x){return x!==n;});
+      }else sp.known.push(n);
+    }else{
+      if(sp.prepared.indexOf(n)>=0)sp.prepared=sp.prepared.filter(function(x){return x!==n;});
+      else{
+        if(sp.known.indexOf(n)<0)sp.known.push(n);
+        sp.prepared.push(n);
+      }
+    }
+    save();renderSpells();renderAttacks();
+  });});
+}
+
+function bindSpellTitles(root){
+  $all("[data-spell-title]",root).forEach(function(t){
+    t.addEventListener("click",function(){
+      var card=t.closest(".spell"),b=card&&$("[data-spell-expand]",card);
+      if(b)b.click();
+    });
+  });
+}
+
 function renderSpells(){
   var p = P(), sp = p.spells;
-  var h = '<div class="card"><h2>Spell Library</h2><div class="grid g4">' +
+  var reference = SPELL_UI.view !== "compact";
+  var h = preparedSpellsHTML("spells") + '<div class="card spell-library"><div class="row" style="justify-content:space-between"><h2>Spell Library</h2><a class="noprint small" href="#spQ" data-spell-jump>Browse spell reference</a></div><div class="grid g4">' +
     '<div class="stat"><div class="l">Spell Save DC</div><div class="v">' + (spellDC() === null ? "—" : spellDC()) + '</div><div class="note">8 + prof + spellcasting mod</div></div>' +
     '<div class="stat"><div class="l">Spell Attack</div><div class="v">' + (spellAtk() === null ? "—" : C.fmt(spellAtk())) + '</div><div class="note">prof + spellcasting mod</div></div>' +
     '<div class="stat"><div class="l">Mid-tier uses</div><div class="v">' + (num(sp.midMax) - num(sp.midUsed)) + " / " + num(sp.midMax) + '</div><div class="note">Short-rest pool · recharges on a short or long rest</div><div class="row" style="justify-content:center;margin-top:4px"><button class="small" data-use="midUsed" data-d="1">Use</button><button class="small" data-use="midUsed" data-d="-1">Restore</button><label class="f">Pool<input type="number" min="0" data-path="flags.prenum.spells.midMax" value="' + num(sp.midMax) + '"></label></div></div>' +
@@ -2684,7 +3958,10 @@ function renderSpells(){
     '<label class="f">Color<select id="spEl">' + opt("all","All",SPELL_UI.element) + HB.elements.map(function(e){ return opt(e.id, elName(e), SPELL_UI.element); }).join("") + opt("universal","Universal",SPELL_UI.element) + "</select></label>" +
     '<label class="f">Tier<select id="spTier">' + opt("all","All tiers",SPELL_UI.tier) + opt("low","Low-tier (at-will)",SPELL_UI.tier) + opt("mid","Mid-tier (short rest)",SPELL_UI.tier) + opt("high","High-tier (3/long rest)",SPELL_UI.tier) + "</select></label>" +
     '<label class="f">Search<input type="search" id="spQ" value="' + esc(SPELL_UI.q) + '"></label>' +
-    '<label class="row small"><input type="checkbox" id="spKnown"' + (SPELL_UI.knownOnly ? " checked" : "") + "> Known only</label></div>";
+    '<label class="row small"><input type="checkbox" id="spKnown"' + (SPELL_UI.knownOnly ? " checked" : "") + "> Known only</label></div>" +
+    '<div class="row spell-view-controls noprint"><button type="button" class="small' + (reference ? " active" : "") + '" data-spell-view="reference" aria-pressed="' + (reference ? "true" : "false") + '">Reference guide</button>' +
+    '<button type="button" class="small' + (!reference ? " active" : "") + '" data-spell-view="compact" aria-pressed="' + (!reference ? "true" : "false") + '">Compact list</button>' +
+    '<button type="button" class="small" id="spellCollapseAll">Close all details</button></div>';
   var groups = [["low","Low-tier · At-will"],["mid","Mid-tier · Short-rest pool"],["high","High-tier · 3 uses per long rest"]];
   var q = SPELL_UI.q.toLowerCase();
   groups.forEach(function(g){
@@ -2698,19 +3975,41 @@ function renderSpells(){
       return true;
     });
     h += '<h3 style="margin-top:14px">' + g[1] + ' <span class="muted small">(' + list.length + ")</span></h3>";
+    h += '<div class="' + (reference ? "spell-reference" : "spell-compact") + '">';
     list.forEach(function(s){
       var se = spellElement(s);
       var known = sp.known.indexOf(s.name) >= 0, prep = sp.prepared.indexOf(s.name) >= 0;
-      h += '<div class="spell"><div class="row" style="justify-content:space-between"><div><span class="elem-chip" style="background:' + (se === "universal" ? "#94a3b8" : "var(--c-" + se + ")") + '"></span><span class="sn"><em>' + esc(s.name) + "</em></span> — <span class=\"dmg-plain\">" + esc(s.eng) + "</span>" +
-        ' <span class="muted small">· ' + esc(s.tier) + " · " + esc(s.target) + " · " + esc(s.school) + " · " + (se === "universal" ? "Universal" : esc(elementById(se).name)) + "</span></div>" +
+      if (reference){
+        var parsed = spellParse(s);
+        h += '<article class="spell spell-ref-card" data-spell-card="' + esc(s.name) + '">' +
+          '<div class="spell-ref-title" data-spell-title><span class="elem-chip" style="background:' + (se === "universal" ? "#94a3b8" : "var(--c-" + se + ")") + '"></span><span class="dmg-plain">' + esc(s.eng || s.name) + '</span><div class="sn small"><em>' + esc(s.name) + '</em></div></div>' +
+          '<div class="muted small">' + esc(s.tier) + ' · ' + esc(s.target) + ' · ' + esc(s.school) + ' · ' + esc(spellColor(s)) + '</div>' +
+          '<div class="spell-ref-effect">' + esc(s.mech) + '</div>' +
+          '<div class="note">' + esc(spellVisibleNote(s)) + '</div>' +
+          '<div class="row small spell-tags"><span class="pill">' + esc(parsed.resolution) + '</span>' + (parsed.expr ? '<span class="pill">' + esc(parsed.expr) + (parsed.kind === "healing" ? " healing" : " damage") + '</span>' : '') + '</div>' +
+          '<div class="row spell-select"><button type="button" class="small' + (known ? " active" : "") + '" data-spell-select="' + esc(s.name) + '" data-selection="known" aria-pressed="' + (known ? "true" : "false") + '">' + (known ? "✓ Known" : "Known") + '</button>' +
+          '<button type="button" class="small' + (prep ? " active" : "") + '" data-spell-select="' + esc(s.name) + '" data-selection="prepared" aria-pressed="' + (prep ? "true" : "false") + '">' + (prep ? "✓ Prepared" : "Prepared") + '</button>' +
+          '<div class="spell-expansion">' + spellExpansionHTML(s) + '</div></div></article>';
+      } else {
+      h += '<div class="spell" data-spell-card="' + esc(s.name) + '"><div class="row" style="justify-content:space-between"><div data-spell-title><span class="elem-chip" style="background:' + (se === "universal" ? "#94a3b8" : "var(--c-" + se + ")") + '"></span><span class="sn"><em>' + esc(s.name) + "</em></span> — <span class=\"dmg-plain\">" + esc(s.eng) + "</span>" +
+        ' <span class="muted small">· ' + esc(s.tier) + " · " + esc(s.target) + " · " + esc(s.school) + " · " + esc(spellColor(s)) + "</span></div>" +
         '<div class="row small"><label><input type="checkbox" data-known="' + esc(s.name) + '"' + (known ? " checked" : "") + "> Known</label><label><input type=\"checkbox\" data-prep=\"" + esc(s.name) + '"' + (prep ? " checked" : "") + (known ? "" : " disabled") + "> Prepared</label></div></div>" +
-        '<div class="small">' + esc(s.mech) + '</div><div class="note">' + esc((function(){ var n = spellNoteText(s); if (n) return n; var view = revealedLore(); var rules = s.notes || ""; if (view && (view.all || s.tree === "universal" || s.tree === view.element)) return rules; return rules ? rules + " · " + LORE_PLACEHOLDER : LORE_PLACEHOLDER; })()) + "</div></div>";
+        '<div class="small">' + esc(s.mech) + '</div><div class="note">' + esc((function(){ var n = spellNoteText(s); if (n) return n; var view = revealedLore(); var rules = s.notes || ""; if (view && (view.all || s.tree === "universal" || s.tree === view.element)) return rules; return rules ? rules + " · " + LORE_PLACEHOLDER : LORE_PLACEHOLDER; })()) + "</div>" + spellExpansionHTML(s) + "</div>";
+      }
     });
+    h += "</div>";
   });
   h += "</div>";
   $("#panel-spells").innerHTML = h;
   var root = $("#panel-spells");
   bindPath(root);
+  bindPreparedSpells(root,"spells");
+  bindSpellReference(root);
+  bindSpellTitles(root);
+  $("[data-spell-jump]",root).addEventListener("click",function(ev){
+    ev.preventDefault();
+    var q=$("#spQ"); if(q){q.scrollIntoView({block:"center"});q.focus({preventScroll:true});}
+  });
   $("#spEl").addEventListener("change", function(ev){ SPELL_UI.element = ev.target.value; renderSpells(); });
   $("#spTier").addEventListener("change", function(ev){ SPELL_UI.tier = ev.target.value; renderSpells(); });
   $("#spQ").addEventListener("input", function(ev){ SPELL_UI.q = ev.target.value; var pos = ev.target.selectionStart; renderSpells(); var n = $("#spQ"); n.focus(); n.setSelectionRange(pos, pos); });
@@ -2732,13 +4031,13 @@ function renderSpells(){
     var n = cb.getAttribute("data-known");
     sp.known = sp.known.filter(function(x){ return x !== n; });
     if (cb.checked) sp.known.push(n); else sp.prepared = sp.prepared.filter(function(x){ return x !== n; });
-    save(); renderSpells();
+    save(); renderSpells(); renderAttacks();
   }); });
   $all("[data-prep]", root).forEach(function(cb){ cb.addEventListener("change", function(){
     var n = cb.getAttribute("data-prep");
     sp.prepared = sp.prepared.filter(function(x){ return x !== n; });
     if (cb.checked) sp.prepared.push(n);
-    save(); renderSpells();
+    save(); renderSpells(); renderAttacks();
   }); });
 }
 
@@ -2935,6 +4234,7 @@ function migrateLegacyIds(){
 /* Player mode: legacy element words in an old save are moved into the encrypted queue and replaced by the opaque id of the chosen class, when a class is set. */
 function playerLegacyScrub(){
   var p = P();
+  if(typeof p.notes==="string" && p.notes.length)characterNotes();
   var known = HB.elements.map(function(e){ return e.id; });
   var legacy = {};
   var cls = null;
@@ -3174,9 +4474,19 @@ function classOptionsFor(element, selected){
 
 function gmPanelHTML(){
   var h = '<strong>GM</strong>';
+  var saveGM=saveLimitInfo();
+  h += '<div class="gmsec" id="gmSaveBonusSection"><label class="row small">Bonus saves<input type="number" id="gmSaveBonus" min="0" step="1" value="' + saveGM.bonus + '" style="width:76px"></label>' +
+    '<label class="small" style="display:block;margin-top:6px">Bonus saves note (optional, shown to player)<input type="text" id="gmSaveNote" value="' + esc(saveGM.note) + '" style="width:100%;box-sizing:border-box"></label>' +
+    '<div class="small muted" style="margin-top:4px">For this character only. Saves chosen ' + saveGM.chosen + ' / ' + saveGM.limit + '.</div>' +
+    '<div class="dice-error" id="gmSaveError" role="alert"></div></div>';
+  var skillGM=skillLimitInfo();
+  h += '<div class="gmsec" id="gmSkillTraining"><label class="row small">Bonus skills (training)<input type="number" id="gmSkillBonus" min="0" step="1" value="' + skillGM.training + '" style="width:76px"></label>' +
+    '<label class="small" style="display:block;margin-top:6px">Training note (optional, shown to player)<input type="text" id="gmSkillNote" value="' + esc(skillGM.note) + '" style="width:100%;box-sizing:border-box"></label>' +
+    '<div class="small muted" style="margin-top:4px">For this character only. Skills chosen ' + skillGM.chosen + ' / ' + skillGM.limit + '.</div>' +
+    '<div class="dice-error" id="gmSkillError" role="alert"></div></div>';
   h += '<div class="gmsec"><div class="small muted">Pure-blood status</div>';
   h += '<div class="row" style="margin-top:4px"><label class="small">d100 roll <input type="number" id="gmRoll" min="1" max="100" step="1" style="width:64px" value="' + (GM.roll === null ? "" : esc(GM.roll)) + '"></label>';
-  h += '<button type="button" id="gmRollApply">Apply roll</button></div>';
+  h += '<button type="button" id="gmRollApply">Apply roll</button><button type="button" id="gmRollDigital">Roll d100 digitally</button></div>';
   h += '<div class="small" id="gmRollInfo" style="margin-top:4px">' + (GM.roll === null ? "No roll recorded." : "Recorded roll: " + esc(GM.roll) + (GM.rollDate ? " · " + esc(GM.rollDate) : "") + " · " + (GM.roll <= 5 ? "1–5: pure" : "6–100: diluted")) + "</div>";
   h += '<div class="row" style="margin-top:6px"><label class="row small"><input type="checkbox" id="gmStatus"' + (pureStatus() ? " checked" : "") + "> Pure-blood status (override)</label></div>";
   h += '<div class="row" style="margin-top:4px"><label class="row small"><input type="checkbox" id="gmRevealed"' + (GM.revealed ? " checked" : "") + "> Revealed / unlocked</label></div>";
@@ -3256,6 +4566,35 @@ function gmRefresh(msg){
   if (msg){ var m = $("#mtMsg"); if (m) m.textContent = msg; }
 }
 function bindGM(d){
+  var gmSaveBonus=$("#gmSaveBonus",d),gmSaveNote=$("#gmSaveNote",d);
+  function saveBonusSaves(){
+    if(!GM_OPEN)return;
+    var raw=gmSaveBonus.value.trim(),n=Number(raw);
+    if(!/^[0-9]+$/.test(raw)||!Number.isSafeInteger(n)){
+      $("#gmSaveError",d).textContent="Bonus saves must be a whole number, 0 or more.";
+      gmSaveBonus.setAttribute("aria-invalid","true");
+      return;
+    }
+    P().saveBonus={bonus:n,note:gmSaveNote.value.trim()};
+    save();renderAll();
+  }
+  gmSaveBonus.addEventListener("change",saveBonusSaves);
+  gmSaveNote.addEventListener("change",saveBonusSaves);
+  var gmSkillBonus=$("#gmSkillBonus",d), gmSkillNote=$("#gmSkillNote",d);
+  function saveSkillTraining(){
+    if(!GM_OPEN)return;
+    var raw=gmSkillBonus.value.trim();
+    var n=Number(raw);
+    if(!/^[0-9]+$/.test(raw) || !Number.isSafeInteger(n)){
+      $("#gmSkillError",d).textContent="Bonus skills must be a whole number, 0 or more.";
+      gmSkillBonus.setAttribute("aria-invalid","true");
+      return;
+    }
+    P().skillTraining={bonus:n,note:gmSkillNote.value.trim()};
+    save(); renderAll();
+  }
+  gmSkillBonus.addEventListener("change",saveSkillTraining);
+  gmSkillNote.addEventListener("change",saveSkillTraining);
   $all("[data-colorname]", d).forEach(function(inp){ inp.addEventListener("change", function(){
     var p = P(); if (!p.colorNames) p.colorNames = {};
     var id = inp.getAttribute("data-colorname"), v = inp.value.trim();
@@ -3264,9 +4603,20 @@ function bindGM(d){
     save(); renderAll();
   }); });
   $("#gmClose", d).addEventListener("click", function(){ GM_OPEN = false; closeGMSecrets(); renderGM(); renderAll(); });
+  $("#gmRollDigital", d).addEventListener("click", function(){
+    $("#gmRoll", d).value=String(diceRandom(100));
+    d._gmDigital=true;
+    $("#gmRollApply", d).click();
+    d._gmDigital=false;
+  });
+  $("#gmRoll", d).addEventListener("input", function(){
+    var v=$("#gmRoll",d).value;
+    if(v!==""){var c=diceCheck(v,100);if(!c.ok)$("#gmRollInfo",d).textContent=c.error;}
+  });
   $("#gmRollApply", d).addEventListener("click", function(){
     var v = $("#gmRoll", d).value;
-    if (!C.validRoll(v)){ $("#gmRollInfo", d).textContent = "Enter a whole number from 1 to 100."; return; }
+    var checked=diceCheck(v,100);
+    if (!checked.ok){ $("#gmRollInfo", d).textContent = checked.error; return; }
     var n = Number(v);
     GM.roll = n;
     var d0 = new Date(); GM.rollDate = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
@@ -3367,6 +4717,91 @@ function renderEquipment(){
 /* ===================== proficiencies, features, notes ===================== */
 var ARMOR_PROF = ["Light armor","Medium armor","Heavy armor","Shields"];
 var WEAPON_PROF = ["Simple weapons","Martial weapons"];
+var NOTES_QUERY="";
+function characterNotes(){
+  var p=P(),v=p.notes;
+  if(Array.isArray(v))return v;
+  if(typeof v==="string" && v.length){
+    p.notes=[{id:"legacy-note",title:"Previous notes",text:v,createdAt:"",updatedAt:""}];
+  }else p.notes=[];
+  return p.notes;
+}
+function characterNoteTime(n){
+  var t=n.updatedAt||n.createdAt;
+  if(!t)return "Previously saved";
+  var d=new Date(t);
+  return isNaN(d.getTime())?"Previously saved":d.toLocaleString([],{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+}
+function characterNoteMatches(n){
+  var q=NOTES_QUERY.trim().toLowerCase();
+  return !q || (String(n.title||"")+"\n"+String(n.text||"")).toLowerCase().indexOf(q)>=0;
+}
+function characterNotesHTML(){
+  var notes=characterNotes();
+  var h='<section class="card character-notes" id="characterNotes" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h2>Character Notes</h2><button type="button" class="primary noprint" id="noteAdd">Add note</button></div>'+
+    '<label class="f noprint">Search notes<input type="search" id="noteSearch" placeholder="Search titles and text" value="'+esc(NOTES_QUERY)+'"></label>';
+  if(!dictationAPI())h+='<p class="note" id="noteDictationFallback">Dictation buttons are unavailable here. You can use your device keyboard’s microphone instead.</p>';
+  h+='<div id="noteList">';
+  notes.forEach(function(n,i){
+    h+='<article class="character-note" data-note-id="'+esc(n.id)+'"'+(characterNoteMatches(n)?"":" hidden")+'>'+
+      '<div class="character-note-head"><label class="f character-note-title">Title<input type="text" data-note-title="'+esc(n.id)+'" value="'+esc(n.title||"")+'" placeholder="Untitled note"></label>'+
+      '<button type="button" class="small danger noprint" data-note-delete="'+esc(n.id)+'">Delete</button></div>'+
+      '<div class="small muted" data-note-time="'+esc(n.id)+'">'+esc(characterNoteTime(n))+'</div>'+
+      '<label class="f">Note<textarea data-note-text="'+esc(n.id)+'" rows="5" placeholder="Write your notes">'+esc(n.text||"")+'</textarea></label></article>';
+  });
+  h+='</div><p class="note" id="noteEmpty"'+(notes.some(characterNoteMatches)?" hidden":"")+'>'+(notes.length?"No notes match your search.":"No notes yet. Add a note to keep track of your story.")+'</p></section>';
+  return h;
+}
+function bindCharacterNotes(root){
+  var section=$("#characterNotes",root);if(!section)return;
+  function find(id){return characterNotes().filter(function(n){return String(n.id)===String(id);})[0];}
+  function filter(){
+    var count=0;
+    $all("[data-note-id]",section).forEach(function(a){
+      var n=find(a.getAttribute("data-note-id"));
+      a.hidden=!(n&&characterNoteMatches(n));
+      if(!a.hidden)count++;
+    });
+    var empty=$("#noteEmpty",section);
+    empty.hidden=count>0;
+    empty.textContent=characterNotes().length?"No notes match your search.":"No notes yet. Add a note to keep track of your story.";
+  }
+  $("#noteAdd",section).addEventListener("click",function(){
+    var now=new Date().toISOString(),id=uid();
+    var list=characterNotes();
+    while(find(id))id=uid();
+    list.unshift({id:id,title:"",text:"",createdAt:now,updatedAt:now});
+    NOTES_QUERY="";
+    save();renderNotes();
+    var t=$('#panel-notes [data-note-title="'+CSS.escape(id)+'"]');
+    if(t)t.focus({preventScroll:true});
+  });
+  $("#noteSearch",section).addEventListener("input",function(ev){NOTES_QUERY=ev.target.value;filter();});
+  $all("[data-note-title],[data-note-text]",section).forEach(function(el){
+    function update(){
+      var title=el.hasAttribute("data-note-title");
+      var id=el.getAttribute(title?"data-note-title":"data-note-text");
+      var n=find(id);if(!n)return;
+      var key=title?"title":"text";
+      if(n[key]===el.value)return;
+      n[key]=el.value;
+      n.updatedAt=new Date().toISOString();
+      var time=$('[data-note-time="'+CSS.escape(id)+'"]',section);
+      if(time)time.textContent=characterNoteTime(n);
+      save();
+    }
+    el.addEventListener("input",update);
+    el.addEventListener("change",update);
+  });
+  $all("[data-note-delete]",section).forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-note-delete"),n=find(id);if(!n)return;
+      if(!window.confirm('Delete note "'+(n.title||"Untitled note")+'"?'))return;
+      P().notes=characterNotes().filter(function(x){return String(x.id)!==String(id);});
+      save();renderNotes();
+    });
+  });
+}
 function renderNotes(){
   var t = S.system.traits;
   var h = '<div class="grid g2"><div class="card"><h2>Proficiencies</h2><h3>Armor</h3><div class="row">' +
@@ -3379,10 +4814,11 @@ function renderNotes(){
     '<label class="f" style="margin-top:8px">Other languages<input type="text" data-path="system.traits.languages.custom" value="' + esc(t.languages.custom) + '"></label>';
   var cls = currentClass();
   if (cls && (cls.armor || cls.weapons)) h += '<p class="note" style="margin-top:8px">' + esc(classLabel(cls)) + " — " + (cls.armor ? "Armor: " + esc(cls.armor) + ". " : "") + (cls.weapons ? "Weapons: " + esc(cls.weapons) + "." : "") + "</p>";
-  h += '</div><div class="card"><h2>Features &amp; Traits</h2><textarea data-path="flags.prenum.features" placeholder="Other features, traits, feats">' + esc(P().features) + '</textarea><h2 style="margin-top:12px">Notes</h2><textarea data-path="flags.prenum.notes" placeholder="Notes">' + esc(P().notes) + "</textarea></div></div>";
+  h += '</div><div class="card"><h2>Features &amp; Traits</h2><textarea data-path="flags.prenum.features" placeholder="Other features, traits, feats">' + esc(P().features) + '</textarea></div></div>' + characterNotesHTML();
   $("#panel-notes").innerHTML = h;
   var root = $("#panel-notes");
   bindPath(root);
+  bindCharacterNotes(root);
   $all("[data-prof]", root).forEach(function(cb){ cb.addEventListener("change", function(){
     var k = cb.getAttribute("data-prof"), v = cb.value;
     t[k] = t[k].filter(function(x){ return x !== v; }); if (cb.checked) t[k].push(v); save();
@@ -4016,9 +5452,313 @@ function renderAll(){
 var PATRON_OBSERVER = null;
 function watchPatronTokens(){
   if (PATRON_OBSERVER || typeof MutationObserver === "undefined") return;
-  PATRON_OBSERVER = new MutationObserver(function(){ resolvePatronDOM(document.body); });
+  PATRON_OBSERVER = new MutationObserver(function(){
+    var snap={y:window.scrollY||0,x:window.scrollX||0};
+    if(typeof SCROLL_KEEP!=="undefined" && SCROLL_KEEP.pending)snap={x:SCROLL_KEEP.pending.x,y:SCROLL_KEEP.pending.y};
+    resolvePatronDOM(document.body);
+    dictationEnhance();
+    if(Math.abs((window.scrollY||0)-snap.y)>0.5||Math.abs((window.scrollX||0)-snap.x)>0.5)window.scrollTo({left:snap.x,top:snap.y,behavior:"instant"});
+    if(typeof SCROLL_KEEP!=="undefined" && SCROLL_KEEP.pending){
+      if(Math.abs((window.scrollY||0)-SCROLL_KEEP.pending.y)<=1)SCROLL_KEEP.pending=null;
+      else SCROLL_KEEP.pending.clampedY=window.scrollY||0;
+    }
+  });
+  dictationEnhance();
   PATRON_OBSERVER.observe(document.body, {childList:true, subtree:true, characterData:true});
 }
+/* ===================== dictation ===================== */
+var DICTATION={active:null,selections:new WeakMap(),statusTimer:null};
+function dictationAPI(){
+  if(typeof window==="undefined")return null;
+  if(window.isSecureContext===false)return null;
+  return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+}
+function dictationEligible(el){
+  if(!el||el.nodeType!==1)return false;
+  if(el.disabled||el.readOnly)return false;
+  if(el.tagName==="TEXTAREA")return true;
+  if(el.tagName!=="INPUT")return false;
+  var type=(el.getAttribute("type")||"text").toLowerCase();
+  if(["text","search","email","url"].indexOf(type)<0)return false;
+  if(el.hasAttribute("data-die")||el.hasAttribute("data-am")||el.classList.contains("die-input"))return false;
+  if(["numeric","decimal","tel"].indexOf(el.getAttribute("inputmode")||"")>=0)return false;
+  return true;
+}
+function dictationLabel(el){
+  var a=el.getAttribute("aria-label");
+  if(a)return a;
+  var label=el.closest("label");
+  if(!label&&el.id){
+    label=Array.prototype.filter.call(document.querySelectorAll("label[for]"),function(l){return l.htmlFor===el.id;})[0];
+  }
+  if(label){
+    var parts=[];
+    Array.prototype.forEach.call(label.childNodes,function(n){if(n.nodeType===3&&n.nodeValue.trim())parts.push(n.nodeValue.trim());});
+    if(parts.length)return parts.join(" ");
+  }
+  return el.getAttribute("placeholder")||"this field";
+}
+function dictationRemember(el){
+  if(!dictationEligible(el))return;
+  try{
+    if(typeof el.selectionStart==="number")DICTATION.selections.set(el,[el.selectionStart,el.selectionEnd]);
+  }catch(e){}
+}
+function dictationStatus(message,listening){
+  var box=$("#dictationStatus");
+  if(!box){
+    box=document.createElement("div");
+    box.id="dictationStatus";box.className="noprint";
+    box.setAttribute("role","status");box.setAttribute("aria-live","polite");
+    var text=document.createElement("span");text.id="dictationMessage";
+    var stop=document.createElement("button");stop.type="button";stop.id="dictationStop";stop.textContent="Stop";
+    stop.addEventListener("pointerdown",function(e){e.preventDefault();});
+    stop.addEventListener("mousedown",function(e){e.preventDefault();});
+    stop.addEventListener("click",function(){if(DICTATION.active)dictationStop(DICTATION.active,false);else dictationStatus("",false);});
+    box.appendChild(text);box.appendChild(stop);
+    document.body.appendChild(box);
+  }
+  clearTimeout(DICTATION.statusTimer);
+  box.hidden=!message;
+  box.classList.toggle("listening",!!listening);
+  $("#dictationMessage",box).textContent=message||"";
+  $("#dictationStop",box).hidden=!listening;
+  if(message&&!listening)DICTATION.statusTimer=setTimeout(function(){if(!DICTATION.active)box.hidden=true;},6000);
+}
+function dictationRefreshButtons(){
+  $all(".dictation-mic").forEach(function(b){
+    var on=!!(DICTATION.active&&DICTATION.active.el===b._dictationTarget);
+    b.classList.toggle("listening",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+    var label=b.getAttribute("data-dictation-label")||"this field";
+    b.setAttribute("aria-label",(on?"Stop dictation for ":"Dictate into ")+label);
+    b.title=on?"Listening — tap to stop":"Dictate into "+label;
+  });
+}
+function dictationFindReplacement(old){
+  if(!old)return null;
+  if(old.isConnected)return old;
+  if(old.id){
+    var byId=document.getElementById(old.id);
+    return byId&&dictationEligible(byId)?byId:null;
+  }
+  var sig=scrollControlSignature(old);
+  var found=Array.prototype.filter.call(document.getElementsByTagName(old.tagName),function(e){return dictationEligible(e)&&scrollControlSignature(e)===sig;});
+  return found.length===1?found[0]:null;
+}
+function dictationTarget(session){
+  if(session.owner!==P())return null;
+  if(session.gm&&!GM_OPEN)return null;
+  var el=dictationFindReplacement(session.el);
+  if(!el)return null;
+  session.el=el;
+  return el;
+}
+function dictationInsert(session,text){
+  text=String(text||"").trim();
+  if(!text)return;
+  var el=dictationTarget(session);
+  if(!el){dictationStop(session,true);return;}
+  var snap=scrollSnapshot();
+  var value=String(el.value||"");
+  var start=Math.max(0,Math.min(session.start,value.length));
+  var end=Math.max(start,Math.min(session.end,value.length));
+  var before=value.slice(0,start),after=value.slice(end);
+  var punctuation=/^[,.;:!?)]/.test(text);
+  var prefix=before&&!/\s$/.test(before)&&!/[([{]$/.test(before)&&!punctuation?" ":"";
+  var suffix=after&&!/^\s/.test(after)&&!/^[,.;:!?)]/.test(after)?" ":"";
+  var insertion=prefix+text+suffix;
+  if(el.maxLength>=0){
+    var available=el.maxLength-(value.length-(end-start));
+    if(available<=0)return;
+    insertion=insertion.slice(0,available);
+  }
+  el.value=before+insertion+after;
+  var pos=before.length+insertion.length;
+  if(suffix&&insertion===prefix+text+suffix)pos-=suffix.length;
+  session.start=pos;session.end=pos;
+  DICTATION.selections.set(el,[pos,pos]);
+  try{el.setSelectionRange(pos,pos);}catch(e){}
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  el=dictationTarget(session);
+  if(el)el.dispatchEvent(new Event("change",{bubbles:true}));
+  var replacement=dictationTarget(session);
+  if(replacement){
+    DICTATION.selections.set(replacement,[pos,pos]);
+    try{replacement.setSelectionRange(pos,pos);}catch(e){}
+  }
+  dictationEnhance();
+  scrollRestore(snap);
+}
+function dictationFinish(session,message){
+  if(DICTATION.active!==session)return;
+  DICTATION.active=null;
+  dictationRefreshButtons();
+  dictationStatus(message||session.error||"",false);
+}
+function dictationStop(session,abort){
+  if(!session||DICTATION.active!==session)return;
+  if(abort){
+    session.aborted=true;
+    try{session.rec.abort();}catch(e){}
+    dictationFinish(session,"");
+    return;
+  }
+  session.stopping=true;
+  dictationStatus("Stopping dictation…",true);
+  try{session.rec.stop();}catch(e){dictationFinish(session,"");}
+  clearTimeout(session.stopTimer);
+  session.stopTimer=setTimeout(function(){
+    if(DICTATION.active===session){
+      session.aborted=true;
+      try{session.rec.abort();}catch(e){}
+      dictationFinish(session,"");
+    }
+  },1500);
+}
+function dictationStart(el){
+  if(!dictationEligible(el))return;
+  if(DICTATION.active){
+    var current=DICTATION.active;
+    if(current.el===el){dictationStop(current,false);return;}
+    dictationStop(current,true);
+  }
+  var API=dictationAPI();
+  if(!API){dictationStatus("Dictation is unavailable here. Use your device keyboard’s microphone instead.",false);return;}
+  var snap=scrollSnapshot();
+  var end=String(el.value||"").length;
+  var sel=DICTATION.selections.get(el)||[end,end];
+  if(document.activeElement===el&&typeof el.selectionStart==="number")sel=[el.selectionStart,el.selectionEnd];
+  var rec;
+  try{rec=new API();}catch(e){
+    dictationStatus("Could not start dictation. Use your device keyboard’s microphone instead.",false);return;
+  }
+  var session={el:el,rec:rec,owner:P(),gm:!!el.closest("#gmPanel"),start:sel[0],end:sel[1],inserted:{},aborted:false};
+  rec.lang=document.documentElement.lang||navigator.language||"en-US";
+  rec.continuous=true;
+  rec.interimResults=true;
+  rec.maxAlternatives=1;
+  DICTATION.active=session;
+  rec.onstart=function(){
+    if(DICTATION.active!==session)return;
+    dictationStatus("Listening — "+dictationLabel(session.el),true);
+  };
+  rec.onresult=function(ev){
+    if(DICTATION.active!==session||session.aborted)return;
+    if(!dictationTarget(session)){dictationStop(session,true);return;}
+    var interim=[];
+    for(var i=ev.resultIndex||0;i<ev.results.length;i++){
+      var r=ev.results[i],text=r&&r[0]?r[0].transcript:"";
+      if(r.isFinal){
+        if(!session.inserted[i]){
+          session.inserted[i]=true;
+          dictationInsert(session,text);
+          if(DICTATION.active!==session)return;
+        }
+      }else if(text)interim.push(text);
+    }
+    dictationStatus("Listening — "+dictationLabel(session.el)+(interim.length?": "+interim.join(" "):""),true);
+  };
+  rec.onerror=function(ev){
+    if(DICTATION.active!==session)return;
+    var code=ev&&ev.error||"";
+    if(code==="aborted")return;
+    if(code==="no-speech")session.error="No speech heard. Try dictation again.";
+    else if(code==="not-allowed"||code==="service-not-allowed")session.error="Dictation is blocked or unavailable here. Allow microphone access, or use your device keyboard’s microphone.";
+    else if(code==="audio-capture")session.error="No microphone was found. Use your device keyboard’s microphone instead.";
+    else session.error="Dictation stopped. Try again, or use your device keyboard’s microphone.";
+    dictationStatus(session.error,false);
+  };
+  rec.onend=function(){
+    clearTimeout(session.stopTimer);
+    dictationFinish(session,session.error||"");
+  };
+  try{
+    rec.start();
+    dictationStatus("Listening — "+dictationLabel(el),true);
+  }catch(e){
+    dictationFinish(session,"Could not start dictation. Use your device keyboard’s microphone instead.");
+  }
+  dictationEnhance();
+  dictationRefreshButtons();
+  scrollRestore(snap);
+}
+function dictationEnhance(){
+  if(DICTATION.active){
+    var s=DICTATION.active;
+    if(!dictationTarget(s))dictationStop(s,true);
+    else if(s.el){
+      // The replacement field may not have a microphone yet.
+    }
+  }
+  var available=!!dictationAPI();
+  if(!available){
+    $all(".dictation-field").forEach(function(w){
+      var field=w.querySelector("input,textarea");
+      if(field&&w.parentNode)w.parentNode.insertBefore(field,w);
+      w.remove();
+    });
+    return;
+  }
+  var fields=$all("textarea,input");
+  fields.forEach(function(el){
+    var parent=el.parentNode;
+    if(!parent)return;
+    var wrapped=parent.nodeType===1&&parent.classList.contains("dictation-field");
+    if(!dictationEligible(el)){
+      if(wrapped){parent.parentNode.insertBefore(el,parent);parent.remove();}
+      return;
+    }
+    if(wrapped)return;
+    // Hidden inputs remain hidden; skip fields explicitly hidden by markup.
+    if(el.hidden||el.style.display==="none")return;
+    var focused=document.activeElement===el;
+    var selection=null;
+    try{if(focused)selection=[el.selectionStart,el.selectionEnd];}catch(e){}
+    var wrap=document.createElement("span");
+    wrap.className="dictation-field noprint-dictation";
+    var parentDisplay=parent.nodeType===1?getComputedStyle(parent):null;
+    if(el.tagName==="TEXTAREA"||(parentDisplay&&parentDisplay.display==="flex"&&parentDisplay.flexDirection.indexOf("column")===0)||(parentDisplay&&parentDisplay.display.indexOf("grid")>=0))wrap.classList.add("dictation-block");
+    parent.insertBefore(wrap,el);
+    wrap.appendChild(el);
+    var b=document.createElement("button");
+    b.type="button";b.className="dictation-mic noprint";
+    var label=dictationLabel(el);
+    b.setAttribute("data-dictation-label",label);
+    var listening=!!(DICTATION.active&&DICTATION.active.el===el);
+    b.setAttribute("aria-label",(listening?"Stop dictation for ":"Dictate into ")+label);
+    b.setAttribute("aria-pressed",listening?"true":"false");
+    b.title=listening?"Listening — tap to stop":"Dictate into "+label;
+    if(listening)b.classList.add("listening");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"></path></svg>';
+    b._dictationTarget=el;
+    b.addEventListener("pointerdown",function(ev){dictationRemember(el);ev.preventDefault();});
+    b.addEventListener("mousedown",function(ev){ev.preventDefault();});
+    b.addEventListener("click",function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      dictationStart(el);
+    });
+    wrap.appendChild(b);
+    if(focused){
+      el.focus({preventScroll:true});
+      if(selection&&selection[0]!==null)try{el.setSelectionRange(selection[0],selection[1]);}catch(e){}
+    }
+  });
+}
+["focusin","select","keyup","mouseup","input","touchend"].forEach(function(type){
+  document.addEventListener(type,function(ev){
+    dictationRemember(ev.target);
+    var s=DICTATION.active;
+    if(s&&ev.target===s.el&&ev.isTrusted){
+      try{s.start=ev.target.selectionStart;s.end=ev.target.selectionEnd;}catch(e){}
+    }
+  },true);
+});
+document.addEventListener("selectionchange",function(){
+  var el=document.activeElement;
+  if(el&&dictationEligible(el))dictationRemember(el);
+});
+
 /* ===================== hosted game data ===================== */
 var GAME_DATA_URL = "https://raw.githubusercontent.com/trestin3/Character-data/main/game-data.json";
 var GAME_DATA_TIMEOUT = 6000;
@@ -4236,7 +5976,7 @@ function loadGameData(){
 }
 
 /* Keep scroll positions and focus when a control re-renders the sheet or the GM panel. */
-var SCROLL_KEEP = {depth: 0, snap: null};
+var SCROLL_KEEP = {depth: 0, snap: null, pending: null, generation: 0};
 function scrollControlSignature(el){
   var parts = [el.tagName, el.id || "", el.getAttribute("type") || "", el.getAttribute("name") || ""];
   for (var i = 0; i < el.attributes.length; i++){
@@ -4299,19 +6039,42 @@ function scrollRestore(s){
 function scrollKeepWrap(fn){
   return function(){
     var outer = SCROLL_KEEP.depth === 0;
-    if (outer) SCROLL_KEEP.snap = scrollSnapshot();
+    if (outer){
+      SCROLL_KEEP.snap = scrollSnapshot();
+      // A previous render may have restored before delayed text styling finished,
+      // leaving the window clamped above its original position.
+      var pending = SCROLL_KEEP.pending;
+      if (pending && Math.abs(SCROLL_KEEP.snap.y - pending.clampedY) <= 1){
+        SCROLL_KEEP.snap.x = pending.x;
+        SCROLL_KEEP.snap.y = pending.y;
+      }
+    }
     SCROLL_KEEP.depth++;
     try { return fn.apply(this, arguments); }
     finally {
       SCROLL_KEEP.depth--;
       if (outer){
         var snap = SCROLL_KEEP.snap; SCROLL_KEEP.snap = null;
+        if(typeof SHEET_BOOTED!=="undefined" && SHEET_BOOTED && typeof dictationEnhance==="function")dictationEnhance();
         scrollRestore(snap);
-        if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ if (SCROLL_KEEP.depth === 0) scrollRestore(snap); });
+        var generation = ++SCROLL_KEEP.generation;
+        if (Math.abs((window.scrollY || 0) - snap.y) > 1){
+          SCROLL_KEEP.pending = {x:snap.x, y:snap.y, clampedY:window.scrollY || 0};
+        } else SCROLL_KEEP.pending = null;
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){
+          if (SCROLL_KEEP.depth === 0){
+            if (SCROLL_KEEP.pending && generation !== SCROLL_KEEP.generation) return;
+            scrollRestore(snap);
+            if (generation === SCROLL_KEEP.generation) SCROLL_KEEP.pending = null;
+          }
+        });
       }
     }
   };
 }
+["wheel","touchstart","pointerdown","keydown"].forEach(function(type){
+  window.addEventListener(type, function(ev){ if(ev.isTrusted) SCROLL_KEEP.pending = null; }, {capture:true, passive:true});
+});
 ["renderAll","renderGM","renderHeader","renderCharacter","renderLog","renderSkills","renderRolls","renderAttacks","renderConditions","renderClass","renderBondx","renderBondxAndTabs","renderSpells","renderEquipment","renderNotes"].forEach(function(n){
   try { var f = eval(n); if (typeof f === "function") eval(n + " = scrollKeepWrap(f)"); } catch(e){}
 });
